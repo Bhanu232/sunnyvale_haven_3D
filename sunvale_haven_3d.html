@@ -1,0 +1,2052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sunvale Haven 3D</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: rgba(252, 248, 236, 0.88);
+      --sage: #5b7c62;
+      --sage-dark: #3f5a44;
+      --ink: #34281e;
+      --gold: #c98824;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #2f4a3c;
+      font-family: 'Nunito', sans-serif;
+      color: var(--ink);
+    }
+
+    .font-display {
+      font-family: 'Fraunces', serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    .glass-panel {
+      background: var(--cream);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 2px solid rgba(91, 124, 98, 0.45);
+      box-shadow: 0 10px 28px rgba(24, 34, 26, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      border-radius: 18px;
+    }
+
+    .btn-sage {
+      background: linear-gradient(180deg, #749f7b 0%, #527858 100%);
+      border: 2px solid #39553e;
+      color: #fffdf7;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 3px 0 #39553e, 0 6px 14px rgba(0, 0, 0, 0.16);
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .btn-sage:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-sage:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #39553e;
+    }
+
+    .btn-gold {
+      background: linear-gradient(180deg, #f2be5c 0%, #d48e28 100%);
+      border: 2px solid #8a5612;
+      color: #fffdf7;
+      box-shadow: 0 3px 0 #8a5612, 0 6px 14px rgba(0, 0, 0, 0.16);
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-gold:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #8a5612;
+    }
+
+    .btn-cream {
+      background: rgba(245, 237, 218, 0.92);
+      border: 2px solid rgba(110, 92, 68, 0.35);
+      color: var(--ink);
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+
+    .btn-cream:hover {
+      background: #fff9ec;
+    }
+
+    .slot {
+      width: 56px;
+      height: 56px;
+      background: rgba(255, 252, 244, 0.85);
+      border: 2px solid rgba(115, 130, 108, 0.5);
+      border-radius: 14px;
+      box-shadow: inset 0 2px 5px rgba(50, 60, 48, 0.12);
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .slot.active {
+      border: 3px solid #d48e28;
+      background: #fffdf4;
+      transform: translateY(-5px) scale(1.07);
+      box-shadow: 0 8px 18px rgba(212, 142, 40, 0.35), inset 0 1px 0 #fff;
+    }
+
+    .scroll-cozy::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .scroll-cozy::-webkit-scrollbar-track {
+      background: rgba(91, 124, 98, 0.1);
+      border-radius: 8px;
+    }
+
+    .scroll-cozy::-webkit-scrollbar-thumb {
+      background: rgba(91, 124, 98, 0.45);
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Title Overlay (live 3D Homestead behind) -->
+  <div id="titleOverlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-gradient-to-b from-amber-50/15 via-transparent to-emerald-950/35 pointer-events-auto">
+    <div class="glass-panel max-w-md w-full p-8 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-100/90 border border-emerald-300 text-emerald-900 text-xs font-extrabold tracking-wider uppercase mb-3">
+        🌿 Cozy 3D Life Sim
+      </div>
+      <h1 class="font-display text-4xl sm:text-5xl font-bold text-[#354c3b] tracking-tight drop-shadow-sm">
+        Sunvale Haven
+      </h1>
+      <p class="mt-2.5 text-sm sm:text-base text-[#5a4e3f] font-semibold leading-relaxed">
+        Cultivate your sunlit homestead, fish Mirror Pond, forage the Whispering Woods, and befriend the village.
+      </p>
+      <div class="mt-6 flex flex-col gap-2.5">
+        <button id="continueBtn" class="hidden btn-gold w-full px-7 py-3 rounded-2xl font-extrabold text-lg cursor-pointer">
+          Continue Journey
+        </button>
+        <button id="enterBtn" class="btn-sage w-full px-8 py-3 rounded-2xl font-extrabold text-lg cursor-pointer">
+          New Game
+        </button>
+        <div class="grid grid-cols-2 gap-2.5 mt-1">
+          <button id="titleHowBtn" class="btn-cream px-4 py-2 rounded-xl font-extrabold text-sm cursor-pointer">📖 How to Play</button>
+          <button id="titleSettingsBtn" class="btn-cream px-4 py-2 rounded-xl font-extrabold text-sm cursor-pointer">⚙️ Settings</button>
+        </div>
+        <button id="titleCustomizeBtn" class="btn-cream w-full px-4 py-2 rounded-xl font-extrabold text-sm cursor-pointer mt-1">🎨 Customize Character</button>
+      </div>
+      <div class="mt-5 text-[11px] font-bold text-[#536455] opacity-80">
+        Tip: Drag mouse or press Q / E to orbit the camera
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Palia-style HUD -->
+  <div id="hud" class="hidden pointer-events-none fixed inset-0 z-20">
+    <!-- Top-left: Day/Time/Gold/Energy -->
+    <div class="pointer-events-auto absolute top-3.5 left-3.5 flex flex-col gap-2">
+      <div class="glass-panel px-4 py-2.5 flex items-center gap-3.5">
+        <div id="timeIcon" class="text-2xl leading-none">☀️</div>
+        <div>
+          <div class="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#58705c]">
+            <span id="dayLabel">Day 1</span><span>•</span><span id="zoneLabel">Homestead</span>
+          </div>
+          <div id="clockLabel" class="font-display text-lg font-bold text-[#2f3d32] leading-tight">07:30 AM</div>
+        </div>
+        <div class="h-8 w-[1.5px] bg-[#5b7c62]/30"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-lg">🪙</span>
+          <span id="goldLabel" class="font-display text-lg font-bold text-[#a36914]">80</span>
+        </div>
+      </div>
+      <div class="glass-panel px-3.5 py-2 flex items-center gap-2.5">
+        <span class="text-sm" title="Energy">⚡</span>
+        <div class="w-32 h-3 rounded-full bg-[#d8dfd3] border border-[#748a78] overflow-hidden">
+          <div id="energyFill" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-200" style="width:100%"></div>
+        </div>
+        <span id="energyText" class="text-xs font-extrabold text-[#3c5240] w-8 text-right">100</span>
+      </div>
+      <button id="questPill" class="glass-panel px-3 py-1.5 text-left flex items-center gap-2 max-w-[260px] hover:brightness-105 cursor-pointer">
+        <span>📜</span>
+        <span id="questPillText" class="text-xs font-extrabold text-[#405242] truncate">Talk to Rowan in the Square</span>
+      </button>
+    </div>
+
+    <!-- Top-right: Mini-controls -->
+    <div class="pointer-events-auto absolute top-3.5 right-3.5 flex flex-wrap justify-end gap-1.5 max-w-[300px]">
+      <button id="craftBtn" class="glass-panel px-3 py-1.5 text-xs font-extrabold hover:brightness-105 cursor-pointer" title="Crafting (C)">🔨 Craft</button>
+      <button id="cookBtn" class="glass-panel px-3 py-1.5 text-xs font-extrabold hover:brightness-105 cursor-pointer" title="Cooking (K)">🍲 Cook</button>
+      <button id="bagBtn" class="glass-panel px-3 py-1.5 text-xs font-extrabold hover:brightness-105 cursor-pointer" title="Inventory (I / Tab)">🎒 Bag</button>
+      <button id="muteBtn" class="glass-panel px-2.5 py-1.5 text-xs font-extrabold hover:brightness-105 cursor-pointer" title="Toggle Audio (M)">🔊</button>
+      <button id="menuBtn" class="glass-panel px-3 py-1.5 text-xs font-extrabold hover:brightness-105 cursor-pointer" title="Menu (Esc)">☰ Menu</button>
+    </div>
+
+    <!-- Bottom-center: Hotbar -->
+    <div class="pointer-events-auto absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5">
+      <div id="selectedLabel" class="px-3.5 py-0.5 rounded-full bg-[#2f3e32]/80 text-[#fffdf5] text-xs font-extrabold tracking-wide shadow">
+        Hoe
+      </div>
+      <div id="hotbar" class="glass-panel px-2.5 py-2 flex items-center gap-2"></div>
+    </div>
+
+    <!-- Subtle hint bottom-left -->
+    <div class="hidden lg:block absolute bottom-4 left-4 px-3 py-1.5 rounded-xl bg-[#2a382d]/65 text-[#f6f3e8] text-[11px] font-bold">
+      WASD Move • Space Jump • E / Click Act • Drag / Q E Camera • Scroll Zoom
+    </div>
+
+    <!-- Skippable Interactive Tutorial Card -->
+    <div id="tutorialCard" class="hidden pointer-events-auto absolute top-20 right-3.5 w-[270px] glass-panel p-3.5 shadow-xl">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900">
+          Tutorial <span id="tutStepNum">1/4</span>
+        </span>
+        <button id="tutSkipBtn" class="text-[11px] font-extrabold text-[#7a6855] hover:text-[#34281e] underline cursor-pointer">
+          Skip
+        </button>
+      </div>
+      <div id="tutTitle" class="font-display text-base font-bold text-[#2f4536] mt-2">Walk Around</div>
+      <p id="tutDesc" class="text-xs font-bold text-[#5a4e3f] mt-1 leading-snug">
+        Use WASD or Arrow keys to explore your sunlit homestead.
+      </p>
+      <div class="mt-2.5 h-1.5 rounded-full bg-[#d8dfd3] overflow-hidden">
+        <div id="tutBar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all duration-300" style="width:25%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Modal (Crafting / Cooking / Inventory / Shop) -->
+  <div id="panelModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/25 backdrop-blur-[2px]">
+    <div class="glass-panel max-w-2xl w-full max-h-[82vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#5b7c62]/25 flex items-center justify-between bg-[#f2f4ec]/80">
+        <div>
+          <h2 id="panelTitle" class="font-display text-2xl font-bold text-[#324737]">Inventory</h2>
+          <p id="panelSub" class="text-xs font-bold text-[#5e7261]"></p>
+        </div>
+        <button id="closePanel" class="w-8 h-8 rounded-full bg-[#e0e6da] hover:bg-[#ced8c6] font-extrabold text-[#344a38] cursor-pointer">✕</button>
+      </div>
+      <div id="panelBody" class="p-5 overflow-y-auto scroll-cozy flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Villager Dialogue Modal -->
+  <div id="dialogueModal" class="hidden fixed inset-0 z-30 flex items-end sm:items-center justify-center p-4 bg-black/20">
+    <div class="glass-panel max-w-lg w-full p-5 relative">
+      <button id="closeDialogue" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#e0e6da] hover:bg-[#ced8c6] font-extrabold text-[#344a38] cursor-pointer">✕</button>
+      <div class="flex items-start gap-4">
+        <div id="npcAvatar" class="w-16 h-16 rounded-2xl border-2 border-[#5b7c62] bg-[#edf2e8] flex items-center justify-center text-4xl shrink-0"></div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="npcName" class="font-display text-2xl font-bold text-[#2f4536]">Rowan</h3>
+            <span id="npcRole" class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-emerald-900">Forester</span>
+          </div>
+          <div id="npcHearts" class="text-sm mt-0.5"></div>
+          <p id="npcSpeech" class="mt-2 text-sm sm:text-base font-semibold text-[#3f352b] leading-relaxed"></p>
+        </div>
+      </div>
+      <div id="npcQuestBox" class="hidden mt-4 p-3 rounded-xl bg-amber-50/90 border border-amber-300 text-xs font-bold text-[#5a4228]"></div>
+      <div class="mt-4 flex flex-wrap gap-2 justify-end">
+        <button id="npcGiftBtn" class="btn-gold px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer">🎁 Give Gift</button>
+        <button id="npcQuestBtn" class="hidden btn-sage px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer">📜 Accept Quest</button>
+        <button id="npcByeBtn" class="btn-cream px-4 py-2 rounded-xl font-extrabold text-xs sm:text-sm cursor-pointer">Farewell</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none"></div>
+
+  <!-- 3D Projected World Interaction Prompt -->
+  <div id="worldPrompt" class="hidden fixed z-20 -translate-x-1/2 -translate-y-full pointer-events-none px-3.5 py-1.5 rounded-full bg-[#2f3e32]/90 text-[#fffdf5] text-xs font-extrabold tracking-wide shadow-lg border border-amber-200/40 whitespace-nowrap"></div>
+
+  <!-- Fishing Mini-game Modal -->
+  <div id="fishingModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/20 pointer-events-none">
+    <div class="glass-panel max-w-xs w-full p-5 text-center pointer-events-auto">
+      <div class="font-display text-xl font-bold text-[#2f4536]">🎣 Bite! Reel it in!</div>
+      <p class="text-xs font-bold text-[#5e7261] mt-1">Hold <b>Space</b> or the button to keep the fish in the green bar.</p>
+      <div class="relative w-full h-6 mt-4 rounded-full bg-[#d8dfd3] border-2 border-[#5b7c62] overflow-hidden">
+        <div id="fishZone" class="absolute top-0 bottom-0 bg-emerald-400/80 border-x-2 border-emerald-700" style="left:35%; width:28%;"></div>
+        <div id="fishMarker" class="absolute top-0 bottom-0 w-3 -ml-1.5 rounded-full bg-amber-500 border border-white shadow" style="left:50%;"></div>
+      </div>
+      <div class="w-full h-2.5 mt-3 rounded-full bg-[#e6ece0] overflow-hidden border border-[#5b7c62]/40">
+        <div id="fishProgress" class="h-full bg-gradient-to-r from-sky-400 to-emerald-500" style="width:45%;"></div>
+      </div>
+      <div class="mt-4 flex gap-2 justify-center">
+        <button id="fishReelBtn" class="btn-sage px-5 py-2 rounded-xl font-extrabold text-sm cursor-pointer">Hold to Reel</button>
+        <button id="fishCancelBtn" class="btn-cream px-4 py-2 rounded-xl font-extrabold text-sm cursor-pointer">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Game Pause / Main Menu Modal -->
+  <div id="pauseMenuModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/30 backdrop-blur-[3px]">
+    <div class="glass-panel max-w-sm w-full p-6 text-center">
+      <h2 class="font-display text-3xl font-bold text-[#324737]">Menu</h2>
+      <p class="text-xs font-bold text-[#5e7261] mt-1">Sunvale Haven 3D</p>
+      <div class="mt-5 flex flex-col gap-2.5">
+        <button id="resumeBtn" class="btn-sage w-full py-2.5 rounded-xl font-extrabold text-sm cursor-pointer">▶ Resume</button>
+        <button id="menuSaveBtn" class="btn-cream w-full py-2.5 rounded-xl font-extrabold text-sm cursor-pointer">💾 Save Game</button>
+        <button id="menuCustomizeBtn" class="btn-cream w-full py-2.5 rounded-xl font-extrabold text-sm cursor-pointer">🎨 Customize Character</button>
+        <button id="menuHowBtn" class="btn-cream w-full py-2.5 rounded-xl font-extrabold text-sm cursor-pointer">📖 How to Play</button>
+        <button id="menuSettingsBtn" class="btn-cream w-full py-2.5 rounded-xl font-extrabold text-sm cursor-pointer">⚙️ Settings</button>
+        <button id="menuTitleBtn" class="btn-gold w-full py-2.5 rounded-xl font-extrabold text-sm cursor-pointer">🏠 Return to Title</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.160.0/build/three.module.js';
+
+    // -------------------- CATALOG & VALIDATION --------------------
+    const SAVE_KEY = 'sunvale_haven_3d_v1';
+
+    const ITEMS = {
+      hoe: { name: 'Hoe', icon: '⛏️', type: 'tool', desc: 'Till garden soil.' },
+      watering_can: { name: 'Watering Can', icon: '💧', type: 'tool', desc: 'Water crops (refill at Mirror Pond).' },
+      axe: { name: 'Axe', icon: '🪓', type: 'tool', desc: 'Chop trees for Wood.' },
+      pickaxe: { name: 'Pickaxe', icon: '🔨', type: 'tool', desc: 'Mine Copper & Iron ore.' },
+      rod: { name: 'Fishing Rod', icon: '🎣', type: 'tool', desc: 'Cast from Mirror Pond dock.' },
+      turnip_seed: { name: 'Turnip Seeds', icon: '🌱', type: 'seed', crop: 'turnip', buy: 12, desc: 'Fast-growing crisp Turnip.' },
+      sunberry_seed: { name: 'Sunberry Seeds', icon: '🌿', type: 'seed', crop: 'sunberry', buy: 22, desc: 'Sweet golden berry.' },
+      glowmelon_seed: { name: 'Glow-Melon Seeds', icon: '✨', type: 'seed', crop: 'glowmelon', buy: 40, desc: 'Softly glowing night melon.' },
+      turnip: { name: 'Turnip', icon: '🥕', type: 'crop', sell: 28, energy: 14 },
+      sunberry: { name: 'Sunberry', icon: '🫐', type: 'crop', sell: 52, energy: 20 },
+      glowmelon: { name: 'Glow-Melon', icon: '🍈', type: 'crop', sell: 98, energy: 32 },
+      wood: { name: 'Wood', icon: '🪵', type: 'mat', sell: 6 },
+      stone: { name: 'Stone', icon: '🪨', type: 'mat', sell: 5 },
+      copper: { name: 'Copper Ore', icon: '🟠', type: 'mat', sell: 18 },
+      iron: { name: 'Iron Ore', icon: '⚙️', type: 'mat', sell: 32 },
+      mushroom: { name: 'Mushroom', icon: '🍄', type: 'forage', sell: 18, energy: 12 },
+      wildflower: { name: 'Wildflower', icon: '🌼', type: 'forage', sell: 14, energy: 6 },
+      sunfish: { name: 'Sunfish', icon: '🐠', type: 'fish', sell: 34 },
+      trout: { name: 'Silver Trout', icon: '🐟', type: 'fish', sell: 52 },
+      koi: { name: 'Golden Koi', icon: '🎏', type: 'fish', sell: 130 },
+      stew: { name: 'Hearty Turnip Stew', icon: '🍲', type: 'food', sell: 46, energy: 45 },
+      jam: { name: 'Sunberry Jam', icon: '🍯', type: 'food', sell: 62, energy: 55 },
+      tart: { name: 'Glow-Melon Tart', icon: '🥧', type: 'food', sell: 115, energy: 75 },
+      lantern: { name: 'Garden Lantern', icon: '🏮', type: 'furniture', sell: 35, desc: 'Glows warmly at night!' },
+      bench: { name: 'Wooden Bench', icon: '🪑', type: 'furniture', sell: 30, desc: 'Cozy seating for your yard.' },
+      flowerpot: { name: 'Flower Pot', icon: '🪴', type: 'furniture', sell: 24, desc: 'Bright terracotta planter.' },
+      fence: { name: 'Wooden Fence', icon: '🚧', type: 'furniture', sell: 12, desc: 'Rustic border rail.' }
+    };
+
+    const CRAFT_RECIPES = [
+      { id: 'lantern', out: 'lantern', qty: 1, req: { wood: 4, copper: 2 } },
+      { id: 'bench', out: 'bench', qty: 1, req: { wood: 6, stone: 2 } },
+      { id: 'flowerpot', out: 'flowerpot', qty: 1, req: { stone: 3, wildflower: 2 } },
+      { id: 'fence', out: 'fence', qty: 2, req: { wood: 3 } }
+    ];
+
+    const COOK_RECIPES = [
+      { id: 'stew', out: 'stew', qty: 1, req: { turnip: 1, mushroom: 1 } },
+      { id: 'jam', out: 'jam', qty: 1, req: { sunberry: 2 } },
+      { id: 'tart', out: 'tart', qty: 1, req: { glowmelon: 1, sunberry: 1 } }
+    ];
+
+    function assertCatalogIntegrity(items = ITEMS, recipes = [...CRAFT_RECIPES, ...COOK_RECIPES]) {
+      recipes.forEach(r => {
+        if (!items[r.out]) throw new Error(`Catalog error: recipe "${r.id}" outputs unknown item "${r.out}".`);
+        Object.keys(r.req).forEach(k => {
+          if (!items[k]) throw new Error(`Catalog error: recipe "${r.id}" requires unknown item "${k}".`);
+        });
+      });
+    }
+    assertCatalogIntegrity();
+
+    // -------------------- PURE DOMAIN LOGIC --------------------
+    const Domain = {
+      hasItem(inv, key, qty = 1) {
+        return (inv[key] || 0) >= qty;
+      },
+      canCraft(inv, recipe) {
+        return Object.entries(recipe.req).every(([k, q]) => Domain.hasItem(inv, k, q));
+      },
+      computeZone(px, pz, pondCenter) {
+        if (Math.hypot(px - pondCenter.x, pz - pondCenter.y) < 11) return 'Mirror Pond';
+        if (Math.hypot(px - 16, pz - 7.5) < 9.5) return 'Village Square';
+        if (pz < -7 || px < -14 || px > 22 || pz > 14) return 'Whispering Woods';
+        return 'Homestead';
+      },
+      normalizeAngleDiff(target, current) {
+        let diff = target - current;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        return diff;
+      },
+      validateState(raw, fallback) {
+        if (!raw || typeof raw !== 'object') return fallback;
+        return {
+          ...fallback,
+          ...raw,
+          appearance: raw.appearance && typeof raw.appearance === 'object'
+            ? { ...fallback.appearance, ...raw.appearance }
+            : fallback.appearance,
+          plots: Array.isArray(raw.plots) && raw.plots.length === 16 ? raw.plots : fallback.plots,
+          furniture: Array.isArray(raw.furniture) ? raw.furniture : fallback.furniture
+        };
+      }
+    };
+
+    function createInitialState() {
+      return {
+        day: 1,
+        time: 7.5 * 60,
+        gold: 80,
+        energy: 100,
+        maxEnergy: 100,
+        water: 10,
+        maxWater: 10,
+        playerPos: { x: 2, y: 0, z: 5 },
+        inventory: { turnip_seed: 6, sunberry_seed: 2, wood: 8, stone: 4, wildflower: 2 },
+        hotbar: ['hoe', 'watering_can', 'axe', 'pickaxe', 'rod', 'turnip_seed'],
+        selectedSlot: 0,
+        plots: Array.from({ length: 16 }, (_, i) => ({
+          idx: i,
+          state: i < 2 ? 'wet' : i === 2 ? 'dry' : 'grass',
+          crop: i === 0 ? 'turnip' : i === 1 ? 'sunberry' : null,
+          stage: i === 0 ? 3 : i === 1 ? 2 : 0
+        })),
+        furniture: [{ item: 'lantern', x: 5.5, z: -0.5 }],
+        quests: {
+          rowan: { title: 'Timber for the Woods', desc: 'Bring 6 Wood to Rowan.', req: 'wood', qty: 6, gold: 65, reward: 'sunberry_seed', rQty: 3, status: 'available' },
+          mira: { title: 'Sunlit Bloom', desc: 'Bring 2 Sunberries to Mira.', req: 'sunberry', qty: 2, gold: 110, reward: 'glowmelon_seed', rQty: 2, status: 'available' },
+          pip: { title: 'Campfire Feast', desc: 'Bring 1 Turnip to Pip.', req: 'turnip', qty: 1, gold: 55, reward: 'stew', rQty: 1, status: 'available' }
+        },
+        hearts: { rowan: 1, mira: 1, pip: 1 },
+        giftedToday: {},
+        tutorialDone: false,
+        appearance: { skin: 0xfad7bd, hair: 0x5c3c24, tunic: 0xd96f55, hat: 0xe8c77b, hasHat: true }
+      };
+    }
+
+    // -------------------- PERSISTENCE --------------------
+    const Persistence = {
+      save(data) {
+        try {
+          localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      load() {
+        try {
+          return JSON.parse(localStorage.getItem(SAVE_KEY));
+        } catch {
+          return null;
+        }
+      },
+      clear() {
+        try {
+          localStorage.removeItem(SAVE_KEY);
+        } catch {}
+      }
+    };
+
+    // -------------------- WEB AUDIO ENGINE --------------------
+    const Sound = (() => {
+      let ctx = null;
+      let muted = false;
+
+      const unlock = () => {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (ctx.state === 'suspended') ctx.resume();
+      };
+
+      const tone = (freq, dur = 0.12, type = 'sine', vol = 0.08, slide = null) => {
+        if (muted) return;
+        unlock();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (slide) osc.frequency.exponentialRampToValueAtTime(slide, ctx.currentTime + dur);
+        g.gain.setValueAtTime(vol, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + dur);
+      };
+
+      return {
+        unlock,
+        toggleMute: () => (muted = !muted),
+        hoe: () => tone(180, 0.1, 'triangle', 0.1, 110),
+        water: () => tone(480, 0.16, 'sine', 0.06, 720),
+        chop: () => tone(150, 0.11, 'square', 0.06, 85),
+        mine: () => tone(620, 0.09, 'triangle', 0.07, 420),
+        harvest: () => {
+          tone(523, 0.09, 'sine', 0.08);
+          setTimeout(() => tone(659, 0.14, 'sine', 0.08), 65);
+        },
+        craft: () => tone(380, 0.12, 'triangle', 0.08, 520),
+        coin: () => {
+          tone(880, 0.08, 'sine', 0.07);
+          setTimeout(() => tone(1174, 0.16, 'sine', 0.07), 70);
+        },
+        splash: () => tone(260, 0.18, 'sine', 0.07, 130),
+        talk: () => tone(420 + Math.random() * 80, 0.07, 'sine', 0.05),
+        jump: () => tone(220, 0.12, 'sine', 0.06, 360)
+      };
+    })();
+
+    // -------------------- PROCEDURAL PBR TEXTURES --------------------
+    function makeCanvasTex(size, drawFn, repeat = 1, srgb = true) {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      drawFn(c.getContext('2d'), size);
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      if (repeat !== 1) tex.repeat.set(repeat, repeat);
+      if (srgb) tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const TEX = {
+      grass: makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#6ea858'; g.fillRect(0, 0, s, s);
+        for (let i = 0; i < 240; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          g.fillStyle = i % 3 === 0 ? 'rgba(158,216,114,0.28)' : i % 3 === 1 ? 'rgba(60,112,48,0.2)' : 'rgba(218,225,135,0.16)';
+          g.beginPath(); g.ellipse(x, y, 8 + Math.random() * 16, 4 + Math.random() * 9, Math.random() * Math.PI, 0, Math.PI * 2); g.fill();
+        }
+        for (let i = 0; i < 120; i++) {
+          const x = Math.random() * s, y = Math.random() * s;
+          g.strokeStyle = i % 2 ? 'rgba(68,128,50,0.45)' : 'rgba(170,224,118,0.45)';
+          g.lineWidth = 1.6;
+          g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 3, y - 6, x + (Math.random() - 0.5) * 9, y - 11); g.stroke();
+        }
+        for (let i = 0; i < 16; i++) {
+          g.fillStyle = i % 2 ? 'rgba(255,250,210,0.6)' : 'rgba(255,215,120,0.5)';
+          g.beginPath(); g.arc(Math.random() * s, Math.random() * s, 2.2, 0, Math.PI * 2); g.fill();
+        }
+      }, 11),
+      grassBump: makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#808080'; g.fillRect(0, 0, s, s);
+        for (let i = 0; i < 220; i++) {
+          g.fillStyle = i % 2 ? '#a8a8a8' : '#585858';
+          g.beginPath(); g.ellipse(Math.random() * s, Math.random() * s, 4 + Math.random() * 8, 2 + Math.random() * 4, Math.random() * Math.PI, 0, Math.PI * 2); g.fill();
+        }
+      }, 11, false),
+      soilDry: makeCanvasTex(128, (g, s) => {
+        g.fillStyle = '#9c6e44'; g.fillRect(0, 0, s, s);
+        for (let y = 10; y < s; y += 20) {
+          g.fillStyle = 'rgba(68,42,20,0.34)'; g.fillRect(0, y, s, 8);
+          g.fillStyle = 'rgba(218,175,126,0.28)'; g.fillRect(0, y - 4, s, 4);
+        }
+        for (let i = 0; i < 60; i++) {
+          g.fillStyle = i % 2 ? 'rgba(220,185,140,0.2)' : 'rgba(60,36,16,0.22)';
+          g.fillRect(Math.random() * s, Math.random() * s, 3, 3);
+        }
+      }),
+      soilWet: makeCanvasTex(128, (g, s) => {
+        g.fillStyle = '#4e311a'; g.fillRect(0, 0, s, s);
+        for (let y = 10; y < s; y += 20) {
+          g.fillStyle = 'rgba(22,12,6,0.48)'; g.fillRect(0, y, s, 8);
+          g.fillStyle = 'rgba(130,90,54,0.3)'; g.fillRect(0, y - 4, s, 4);
+        }
+      }),
+      cobble: makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#6e7c5a'; g.fillRect(0, 0, s, s);
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 6; c++) {
+            const x = c * 42 + (r % 2 ? 18 : 0) + 3, y = r * 42 + 3;
+            g.fillStyle = (r + c) % 3 === 0 ? '#dfd7c6' : (r + c) % 3 === 1 ? '#d2c9b6' : '#c6beb0';
+            g.beginPath(); g.roundRect(x % (s - 34), y, 36, 36, 11); g.fill();
+            g.strokeStyle = 'rgba(255,252,244,0.4)'; g.lineWidth = 2; g.stroke();
+          }
+        }
+      }, 3),
+      cobbleBump: makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#252525'; g.fillRect(0, 0, s, s);
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 6; c++) {
+            const x = c * 42 + (r % 2 ? 18 : 0) + 3, y = r * 42 + 3;
+            g.fillStyle = '#e0e0e0';
+            g.beginPath(); g.roundRect(x % (s - 34), y, 36, 36, 11); g.fill();
+          }
+        }
+      }, 3, false),
+      wood: makeCanvasTex(128, (g, s) => {
+        g.fillStyle = '#92633b'; g.fillRect(0, 0, s, s);
+        for (let i = 0; i < 6; i++) {
+          g.fillStyle = i % 2 ? '#845632' : '#a17047';
+          g.fillRect(0, i * 22, s, 20);
+          g.strokeStyle = 'rgba(60,34,14,0.22)'; g.lineWidth = 1.2;
+          g.beginPath(); g.moveTo(0, i * 22 + 8); g.bezierCurveTo(40, i * 22 + 4, 80, i * 22 + 13, s, i * 22 + 7); g.stroke();
+          g.fillStyle = 'rgba(40,24,10,0.4)'; g.fillRect(0, i * 22 + 20, s, 2);
+        }
+      }),
+      shingles: makeCanvasTex(128, (g, s) => {
+        g.fillStyle = '#9f4431'; g.fillRect(0, 0, s, s);
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 6; c++) {
+            const x = c * 22 + (r % 2 ? 10 : 0);
+            g.fillStyle = (r + c) % 3 === 0 ? '#c96245' : (r + c) % 3 === 1 ? '#b24d36' : '#963f2c';
+            g.beginPath(); g.roundRect(x, r * 22, 20, 22, 6); g.fill();
+            g.fillStyle = 'rgba(255,215,180,0.18)'; g.fillRect(x + 2, r * 22 + 2, 16, 4);
+          }
+        }
+      }, 2),
+      plaster: makeCanvasTex(128, (g, s) => {
+        g.fillStyle = '#f6eed9'; g.fillRect(0, 0, s, s);
+        for (let i = 0; i < 80; i++) {
+          g.fillStyle = i % 2 ? 'rgba(255,255,255,0.25)' : 'rgba(185,165,125,0.14)';
+          g.beginPath(); g.arc(Math.random() * s, Math.random() * s, 8 + Math.random() * 14, 0, Math.PI * 2); g.fill();
+        }
+      }),
+      water: makeCanvasTex(256, (g, s) => {
+        g.fillStyle = '#47a6bd'; g.fillRect(0, 0, s, s);
+        for (let i = 0; i < 45; i++) {
+          g.fillStyle = 'rgba(210,250,255,0.22)';
+          g.beginPath(); g.ellipse(Math.random() * s, Math.random() * s, 18 + Math.random() * 24, 5, 0, 0, Math.PI * 2); g.fill();
+        }
+      }, 2)
+    };
+
+    // Optional post-processing imports with graceful fallback
+    let EffectComposer = null, RenderPass = null, UnrealBloomPass = null, OutputPass = null;
+    async function loadPostProcessing() {
+      try {
+        const [ec, rp, ubp, op] = await Promise.all([
+          import('https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/EffectComposer.js'),
+          import('https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/RenderPass.js'),
+          import('https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/UnrealBloomPass.js'),
+          import('https://unpkg.com/three@0.160.0/examples/jsm/postprocessing/OutputPass.js')
+        ]);
+        EffectComposer = ec.EffectComposer;
+        RenderPass = rp.RenderPass;
+        UnrealBloomPass = ubp.UnrealBloomPass;
+        OutputPass = op.OutputPass;
+      } catch (e) {
+        console.warn('Post-processing unavailable, falling back to direct WebGL rendering.', e);
+      }
+    }
+
+    // -------------------- TERRAIN HEIGHT FUNCTION --------------------
+    const POND_CENTER = new THREE.Vector2(-15, 3);
+    const POND_RX = 8.5, POND_RZ = 6.5;
+
+    function getTerrainHeight(x, z) {
+      const distPond = Math.sqrt(((x - POND_CENTER.x) / POND_RX) ** 2 + ((z - POND_CENTER.y) / POND_RZ) ** 2);
+      if (distPond < 1.15) return Math.max(-1.6, (distPond - 1.0) * 3.8);
+      if (x > -6 && x < 24 && z > -6 && z < 16) return 0;
+      const hill = Math.sin(x * 0.08) * Math.cos(z * 0.08) * 0.55 + Math.max(0, (Math.hypot(x, z) - 24) * 0.08);
+      return Math.max(0, hill);
+    }
+
+    // -------------------- STATE --------------------
+    let state = createInitialState();
+    let gameStarted = false;
+    let tutStep = 0;
+
+    const TUT_STEPS = [
+      { title: '1. Walk Around', desc: 'Use WASD or Arrow keys to explore your sunlit homestead.' },
+      { title: '2. Orbit Camera', desc: 'Drag with your mouse or press Q to look around the valley.' },
+      { title: '3. Harvest a Crop', desc: 'Walk to the ripe orange Turnip in your garden and press E.' },
+      { title: '4. Meet a Villager', desc: 'Follow the cobblestone path to the Village Square and talk to someone with E.' }
+    ];
+
+    function updateTutorialUI() {
+      const card = document.getElementById('tutorialCard');
+      if (!gameStarted || state.tutorialDone || tutStep >= TUT_STEPS.length) {
+        card.classList.add('hidden');
+        return;
+      }
+      const s = TUT_STEPS[tutStep];
+      card.classList.remove('hidden');
+      document.getElementById('tutStepNum').textContent = `${tutStep + 1}/${TUT_STEPS.length}`;
+      document.getElementById('tutTitle').textContent = s.title;
+      document.getElementById('tutDesc').textContent = s.desc;
+      document.getElementById('tutBar').style.width = `${((tutStep + 1) / TUT_STEPS.length) * 100}%`;
+    }
+
+    function advanceTutorial(expectedStep) {
+      if (state.tutorialDone || tutStep !== expectedStep) return;
+      tutStep++;
+      if (tutStep >= TUT_STEPS.length) {
+        state.tutorialDone = true;
+        saveGame(true);
+        toast('🎉 Tutorial complete! Enjoy Sunvale Haven!');
+      } else {
+        Sound.harvest();
+      }
+      updateTutorialUI();
+    }
+
+    // -------------------- THREE.JS SETUP --------------------
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0xcfe4d8, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 220);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    container.appendChild(renderer.domElement);
+
+    let composer = null, bloomPass = null;
+    loadPostProcessing().then(() => {
+      if (EffectComposer && RenderPass && UnrealBloomPass && OutputPass) {
+        try {
+          composer = new EffectComposer(renderer);
+          composer.addPass(new RenderPass(scene, camera));
+          bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.28, 0.55, 0.88);
+          composer.addPass(bloomPass);
+          composer.addPass(new OutputPass());
+        } catch {
+          composer = null;
+        }
+      }
+    });
+
+    // Enhanced Sky Dome
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: {
+        topColor: { value: new THREE.Color(0x5b9bd5) },
+        bottomColor: { value: new THREE.Color(0xf2f0d4) },
+        sunDir: { value: new THREE.Vector3(0.5, 0.6, 0.4).normalize() },
+        sunColor: { value: new THREE.Color(0xfff1c1) },
+        uTime: { value: 0 },
+        cloudOpacity: { value: 0.45 }
+      },
+      vertexShader: `varying vec3 vPos; void main(){ vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        uniform vec3 topColor; uniform vec3 bottomColor; uniform vec3 sunDir; uniform vec3 sunColor;
+        uniform float uTime; uniform float cloudOpacity;
+        varying vec3 vPos;
+        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p){
+          vec2 i = floor(p); vec2 f = fract(p); f = f*f*(3.0-2.0*f);
+          return mix(mix(hash(i), hash(i+vec2(1.0,0.0)), f.x), mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), f.x), f.y);
+        }
+        void main(){
+          vec3 dir = normalize(vPos);
+          float h = clamp(dir.y * 0.5 + 0.5, 0.0, 1.0);
+          vec3 col = mix(bottomColor, topColor, pow(h, 0.72));
+          float sunDot = max(dot(dir, normalize(sunDir)), 0.0);
+          col += sunColor * (pow(sunDot, 220.0) * 1.4 + pow(sunDot, 16.0) * 0.35);
+          if (dir.y > 0.02) {
+            vec2 uv = dir.xz / (dir.y + 0.25) * 1.4 + vec2(uTime * 0.015, uTime * 0.008);
+            float c = noise(uv) * 0.65 + noise(uv * 2.2) * 0.35;
+            float puff = smoothstep(0.54, 0.82, c) * smoothstep(0.02, 0.22, dir.y);
+            col = mix(col, mix(vec3(1.0, 0.98, 0.92), sunColor, 0.25), puff * cloudOpacity);
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }`
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(140, 28, 18), skyMat));
+
+    // Lighting
+    const hemiLight = new THREE.HemisphereLight(0xfff6e0, 0x6f9468, 0.85);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1cf, 1.55);
+    sunLight.position.set(22, 30, 18);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 90;
+    const d = 32;
+    sunLight.shadow.camera.left = -d; sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d; sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // -------------------- TERRAIN --------------------
+    const terrainGeo = new THREE.PlaneGeometry(96, 96, 64, 64);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const posAttr = terrainGeo.attributes.position;
+    for (let i = 0; i < posAttr.count; i++) {
+      posAttr.setY(i, getTerrainHeight(posAttr.getX(i), posAttr.getZ(i)));
+    }
+    terrainGeo.computeVertexNormals();
+    const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({
+      map: TEX.grass, bumpMap: TEX.grassBump, bumpScale: 0.08, roughness: 0.9, metalness: 0
+    }));
+    terrain.receiveShadow = true;
+    scene.add(terrain);
+
+    // Instanced meadow grass tufts
+    const grassCount = 650;
+    const tuftGeo = new THREE.ConeGeometry(0.11, 0.42, 4);
+    tuftGeo.translate(0, 0.2, 0);
+    const grassInst = new THREE.InstancedMesh(tuftGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 }), grassCount);
+    const dummy = new THREE.Object3D();
+    const gColor = new THREE.Color();
+    let placedGrass = 0;
+    for (let i = 0; i < grassCount * 3 && placedGrass < grassCount; i++) {
+      const x = (Math.random() - 0.5) * 62;
+      const z = (Math.random() - 0.5) * 52;
+      const dPond = Math.sqrt(((x - POND_CENTER.x) / (POND_RX + 0.8)) ** 2 + ((z - POND_CENTER.y) / (POND_RZ + 0.8)) ** 2);
+      if (dPond < 1.05 || Math.hypot(x - 16, z - 7.5) < 7.8) continue;
+      if (x > -4.5 && x < 3.5 && z > 2 && z < 9.5) continue;
+      if (x > -4.5 && x < 4.5 && z > -7.5 && z < -0.5) continue;
+      if (x > 2.5 && x < 14 && z > 3.8 && z < 6.6) continue;
+      dummy.position.set(x, getTerrainHeight(x, z), z);
+      dummy.rotation.set(0, Math.random() * Math.PI * 2, (Math.random() - 0.5) * 0.25);
+      const sc = 0.75 + Math.random() * 0.85;
+      dummy.scale.set(sc, sc * (0.85 + Math.random() * 0.5), sc);
+      dummy.updateMatrix();
+      grassInst.setMatrixAt(placedGrass, dummy.matrix);
+      gColor.setHex(placedGrass % 14 === 0 ? 0xffe484 : placedGrass % 19 === 0 ? 0xffb3c6 : (placedGrass % 2 ? 0x74b856 : 0x5d9c45));
+      grassInst.setColorAt(placedGrass, gColor);
+      placedGrass++;
+    }
+    grassInst.count = placedGrass;
+    grassInst.instanceMatrix.needsUpdate = true;
+    if (grassInst.instanceColor) grassInst.instanceColor.needsUpdate = true;
+    scene.add(grassInst);
+
+    // Village Square Cobblestone Plaza
+    const plaza = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.2, 7.6, 0.14, 28),
+      new THREE.MeshStandardMaterial({ map: TEX.cobble, bumpMap: TEX.cobbleBump, bumpScale: 0.09, roughness: 0.86 })
+    );
+    plaza.position.set(16, 0.04, 7.5);
+    plaza.receiveShadow = true;
+    scene.add(plaza);
+
+    // -------------------- MIRROR POND (Custom GLSL Water Shader) --------------------
+    const waterGeo = new THREE.CircleGeometry(8.1, 48);
+    waterGeo.rotateX(-Math.PI / 2);
+    const waterUniforms = {
+      uTime: { value: 0 },
+      uShallowColor: { value: new THREE.Color(0x6fe3db) },
+      uDeepColor: { value: new THREE.Color(0x1f7b96) },
+      uFoamColor: { value: new THREE.Color(0xf2fffc) },
+      uSunDir: { value: new THREE.Vector3(0.5, 0.6, 0.4).normalize() },
+      uSunColor: { value: new THREE.Color(0xfff4c8) }
+    };
+    const waterMat = new THREE.ShaderMaterial({
+      uniforms: waterUniforms,
+      transparent: true,
+      vertexShader: `
+        uniform float uTime;
+        varying vec2 vUv; varying vec3 vWorldPos; varying float vDist;
+        void main() {
+          vUv = uv; vDist = length(uv - 0.5) * 2.0;
+          vec3 p = position;
+          p.y += sin(p.x * 1.6 + uTime * 2.2) * 0.025 + cos(p.z * 1.4 + uTime * 1.8) * 0.025;
+          vec4 wp = modelMatrix * vec4(p, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime; uniform vec3 uShallowColor; uniform vec3 uDeepColor;
+        uniform vec3 uFoamColor; uniform vec3 uSunDir; uniform vec3 uSunColor;
+        varying vec2 vUv; varying vec3 vWorldPos; varying float vDist;
+        void main() {
+          float wave1 = sin(vWorldPos.x * 2.1 + uTime * 1.8) * cos(vWorldPos.z * 1.9 - uTime * 1.3);
+          float wave2 = sin(vWorldPos.x * 3.4 - uTime * 2.4 + vWorldPos.z * 2.2);
+          float ripple = (wave1 + wave2) * 0.5;
+          vec3 col = mix(uDeepColor, uShallowColor, clamp(vDist * 0.85 + ripple * 0.14, 0.0, 1.0));
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          vec3 N = normalize(vec3(wave1 * 0.08, 1.0, wave2 * 0.08));
+          float fresnel = pow(1.0 - max(dot(V, N), 0.0), 3.0);
+          col = mix(col, vec3(0.82, 0.94, 0.98), fresnel * 0.48);
+          vec3 H = normalize(normalize(uSunDir) + V);
+          float spec = pow(max(dot(N, H), 0.0), 72.0);
+          col += uSunColor * spec * 1.1;
+          float foam = smoothstep(0.86, 0.97, vDist + ripple * 0.045);
+          col = mix(col, uFoamColor, foam * 0.72);
+          gl_FragColor = vec4(col, mix(0.86, 0.92, foam));
+        }
+      `
+    });
+    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
+    waterMesh.position.set(POND_CENTER.x, -0.22, POND_CENTER.y);
+    waterMesh.scale.set(1.06, 1, 0.82);
+    waterMesh.receiveShadow = true;
+    scene.add(waterMesh);
+
+    // Wooden Dock
+    const dockGroup = new THREE.Group();
+    const dockDeck = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.25, 2.4), new THREE.MeshStandardMaterial({ map: TEX.wood, roughness: 0.85 }));
+    dockDeck.position.set(-8.6, 0.22, 3); dockDeck.castShadow = true; dockDeck.receiveShadow = true; dockGroup.add(dockDeck);
+    [[-10.4, 2.1], [-10.4, 3.9], [-6.8, 2.1], [-6.8, 3.9]].forEach(([px, pz]) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.3, 8), new THREE.MeshStandardMaterial({ color: 0x5e3e24 }));
+      post.position.set(px, 0.25, pz); post.castShadow = true; dockGroup.add(post);
+    });
+    scene.add(dockGroup);
+
+    // Lily pads & fish silhouettes
+    const lilyPads = [];
+    [[-15, 1.5], [-17.5, 4.2], [-13.5, 5.2], [-18.2, 2.0]].forEach(([lx, lz], i) => {
+      const g = new THREE.Group();
+      g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.05, 12, 1, false, 0.25, Math.PI * 1.85), new THREE.MeshStandardMaterial({ color: 0x4b9459 })));
+      if (i % 2 === 0) {
+        const flower = new THREE.Mesh(new THREE.DodecahedronGeometry(0.22, 0), new THREE.MeshStandardMaterial({ color: 0xffc7d9, roughness: 0.5 }));
+        flower.position.y = 0.14; g.add(flower);
+      }
+      g.position.set(lx, -0.18, lz);
+      scene.add(g); lilyPads.push(g);
+    });
+
+    const pondFish = [];
+    for (let i = 0; i < 5; i++) {
+      const f = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 6), new THREE.MeshStandardMaterial({ color: 0x204d5c, transparent: true, opacity: 0.65 }));
+      f.rotation.x = Math.PI / 2; scene.add(f);
+      pondFish.push({ mesh: f, angle: i * 1.25, rad: 2.5 + (i % 3) * 1.4, speed: 0.35 + (i % 2) * 0.15 });
+    }
+
+    // -------------------- HOMESTEAD COTTAGE & STATIONS --------------------
+    const dynamicLights = [];
+    const lanternGlowMeshes = [];
+
+    function createCottage() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.BoxGeometry(6.8, 3.6, 4.8), new THREE.MeshStandardMaterial({ map: TEX.plaster, roughness: 0.9 }));
+      body.position.y = 1.8; body.castShadow = true; body.receiveShadow = true; g.add(body);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 3.0, 4), new THREE.MeshStandardMaterial({ map: TEX.shingles, roughness: 0.85 }));
+      roof.position.y = 5.0; roof.rotation.y = Math.PI / 4; roof.scale.set(1.18, 1, 0.9); roof.castShadow = true; g.add(roof);
+      const chimney = new THREE.Mesh(new THREE.BoxGeometry(0.9, 2.2, 0.9), new THREE.MeshStandardMaterial({ color: 0x8d8476, roughness: 0.95 }));
+      chimney.position.set(2.0, 5.2, -0.6); chimney.castShadow = true; g.add(chimney);
+      const porch = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.25, 1.8), new THREE.MeshStandardMaterial({ map: TEX.wood }));
+      porch.position.set(0, 0.12, 3.1); porch.receiveShadow = true; g.add(porch);
+      const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.2, 0.14), new THREE.MeshStandardMaterial({ color: 0x6b4426 }));
+      door.position.set(0, 1.15, 2.42); g.add(door);
+
+      const winMat = new THREE.MeshStandardMaterial({ color: 0xffe49c, emissive: 0xffb84d, emissiveIntensity: 0.65 });
+      [-2.1, 2.1].forEach(wx => {
+        const w = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.1, 0.12), winMat);
+        w.position.set(wx, 2.0, 2.42); g.add(w); lanternGlowMeshes.push(w);
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.28, 0.35), new THREE.MeshStandardMaterial({ color: 0x7a5030 }));
+        box.position.set(wx, 1.32, 2.55); g.add(box);
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), new THREE.MeshStandardMaterial({ color: 0xff8fa3 }));
+        fl.position.set(wx - 0.25, 1.54, 2.55); g.add(fl);
+      });
+
+      const light = new THREE.PointLight(0xffcb78, 0.6, 12);
+      light.position.set(0, 2.4, 3.6); g.add(light); dynamicLights.push({ light, base: 1.8 });
+
+      const found = new THREE.Mesh(new THREE.BoxGeometry(7.05, 0.55, 5.05), new THREE.MeshStandardMaterial({ color: 0x8e8679, roughness: 0.92 }));
+      found.position.y = 0.27; found.receiveShadow = true; g.add(found);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.92, 12), new THREE.MeshStandardMaterial({ map: TEX.wood, roughness: 0.85 }));
+      barrel.position.set(-3.75, 0.46, 1.4); barrel.castShadow = true; g.add(barrel);
+      const pLantern = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfff2b2, emissive: 0xffba42, emissiveIntensity: 1.6 }));
+      pLantern.position.set(1.4, 2.55, 3.15); g.add(pLantern); lanternGlowMeshes.push(pLantern);
+
+      const beam = new THREE.Mesh(
+        new THREE.ConeGeometry(2.8, 9.0, 14, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xfff2c2, transparent: true, opacity: 0.045, side: THREE.DoubleSide, depthWrite: false })
+      );
+      beam.position.set(3.5, 4.2, 4.5); beam.rotation.z = -0.35; g.add(beam);
+
+      g.position.set(0, 0, -4.5);
+      scene.add(g);
+    }
+    createCottage();
+
+    // Rising chimney smoke puffs
+    const smokePuffs = [];
+    for (let i = 0; i < 8; i++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.32, 7, 7), new THREE.MeshStandardMaterial({ color: 0xf4f0e8, transparent: true, opacity: 0.45 }));
+      m.position.set(2, 6.4 + i * 0.6, -5.1);
+      scene.add(m);
+      smokePuffs.push({ mesh: m, life: i * 0.25 });
+    }
+
+    // Shipping Bin, Crafting Bench & Campfire
+    const binMesh = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.0, 1.1), new THREE.MeshStandardMaterial({ map: TEX.wood }));
+    binMesh.position.set(5.8, 0.5, -1.8); binMesh.castShadow = true; scene.add(binMesh);
+    const benchStation = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.95, 1.0), new THREE.MeshStandardMaterial({ map: TEX.wood }));
+    benchStation.position.set(-5.2, 0.48, -1.6); benchStation.castShadow = true; scene.add(benchStation);
+
+    const campfireGroup = new THREE.Group();
+    const stonesRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.18, 6, 10), new THREE.MeshStandardMaterial({ color: 0x7e7a72 }));
+    stonesRing.rotation.x = Math.PI / 2; stonesRing.position.y = 0.14; campfireGroup.add(stonesRing);
+    const flameMesh = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.0, 6), new THREE.MeshStandardMaterial({ color: 0xff922b, emissive: 0xff6b00, emissiveIntensity: 1.5 }));
+    flameMesh.position.y = 0.55; campfireGroup.add(flameMesh);
+    const potMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.32, 0.42, 10), new THREE.MeshStandardMaterial({ color: 0x35373a, roughness: 0.5 }));
+    potMesh.position.y = 0.95; campfireGroup.add(potMesh);
+    const fireLight = new THREE.PointLight(0xff9b3d, 1.6, 10);
+    fireLight.position.y = 1.2; campfireGroup.add(fireLight); dynamicLights.push({ light: fireLight, base: 2.8, flicker: true });
+    campfireGroup.position.set(5.2, 0, 2.2);
+    scene.add(campfireGroup);
+
+    // Village Square Landmarks
+    const fountainGroup = new THREE.Group();
+    const fBase = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.55, 18), new THREE.MeshStandardMaterial({ color: 0xc2bbb0, roughness: 0.85 }));
+    fBase.position.y = 0.28; fBase.castShadow = true; fBase.receiveShadow = true; fountainGroup.add(fBase);
+    const fWater = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.45, 18), new THREE.MeshStandardMaterial({ color: 0x5cc5e0, transparent: true, opacity: 0.85, roughness: 0.15 }));
+    fWater.position.y = 0.38; fountainGroup.add(fWater);
+    const fPillar = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.45, 1.8, 10), new THREE.MeshStandardMaterial({ color: 0xd0c9bd }));
+    fPillar.position.y = 1.1; fPillar.castShadow = true; fountainGroup.add(fPillar);
+    const fJet = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshStandardMaterial({ color: 0xbcf2ff, transparent: true, opacity: 0.75 }));
+    fJet.position.y = 2.15; fountainGroup.add(fJet);
+    fountainGroup.position.set(16, 0, 7.5);
+    scene.add(fountainGroup);
+
+    const stallGroup = new THREE.Group();
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.15, 1.5), new THREE.MeshStandardMaterial({ map: TEX.wood }));
+    counter.position.y = 0.58; counter.castShadow = true; stallGroup.add(counter);
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.35, 2.2), new THREE.MeshStandardMaterial({ color: 0xd96b43 }));
+    awning.position.set(0, 2.7, 0.2); awning.rotation.x = 0.2; awning.castShadow = true; stallGroup.add(awning);
+    [[-1.9, -0.5], [1.9, -0.5], [-1.9, 0.6], [1.9, 0.6]].forEach(([px, pz]) => {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.6, 6), new THREE.MeshStandardMaterial({ color: 0x5c3e26 }));
+      pole.position.set(px, 1.3, pz); stallGroup.add(pole);
+    });
+    stallGroup.position.set(16, 0, 2.2);
+    scene.add(stallGroup);
+
+    function addLamp(x, z) {
+      const g = new THREE.Group();
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.2, 8), new THREE.MeshStandardMaterial({ color: 0x3b403c, metalness: 0.4 }));
+      post.position.y = 1.6; post.castShadow = true; g.add(post);
+      const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfff0b3, emissive: 0xffc65c, emissiveIntensity: 1.2 }));
+      bulb.position.y = 3.25; g.add(bulb); lanternGlowMeshes.push(bulb);
+      const l = new THREE.PointLight(0xffcb70, 0.4, 11);
+      l.position.y = 3.2; g.add(l); dynamicLights.push({ light: l, base: 1.9 });
+      g.position.set(x, getTerrainHeight(x, z), z);
+      scene.add(g);
+    }
+    [[11, 5], [21, 5], [11, 10.5], [21, 10.5], [-7.5, 1.5]].forEach(([x, z]) => addLamp(x, z));
+
+    // -------------------- 4x4 INTERACTIVE FARM PLOTS --------------------
+    const farmPlots = [];
+    const FARM_ORIGIN = { x: -3.2, z: 3.2 };
+    const PLOT_STEP = 1.65;
+
+    function buildFarmPlots() {
+      state.plots.forEach((p, idx) => {
+        const row = Math.floor(idx / 4), col = idx % 4;
+        const x = FARM_ORIGIN.x + col * PLOT_STEP;
+        const z = FARM_ORIGIN.z + row * PLOT_STEP;
+        const pad = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.14, 1.42), new THREE.MeshStandardMaterial({ color: 0x6ea659, roughness: 0.92 }));
+        pad.position.set(x, 0.05, z); pad.receiveShadow = true; scene.add(pad);
+        const cropGroup = new THREE.Group();
+        cropGroup.position.set(x, 0.12, z); scene.add(cropGroup);
+        farmPlots.push({ idx, x, z, pad, cropGroup });
+      });
+      syncFarmVisuals();
+    }
+
+    function syncFarmVisuals() {
+      state.plots.forEach((p, idx) => {
+        const fp = farmPlots[idx];
+        const mat = fp.pad.material;
+        if (p.state === 'grass') { mat.map = null; mat.color.setHex(0x6ea659); }
+        else if (p.state === 'dry') { mat.map = TEX.soilDry; mat.color.setHex(0xffffff); }
+        else { mat.map = TEX.soilWet; mat.color.setHex(0xffffff); }
+        mat.needsUpdate = true;
+
+        fp.cropGroup.clear();
+        if (!p.crop) return;
+        const s = 0.25 + p.stage * 0.26;
+        if (p.stage === 0) {
+          const seed = new THREE.Mesh(new THREE.SphereGeometry(0.12, 6, 6), new THREE.MeshStandardMaterial({ color: 0xe6d2a2 }));
+          seed.position.y = 0.08; fp.cropGroup.add(seed);
+        } else {
+          const leaves = new THREE.Mesh(new THREE.ConeGeometry(0.32 * s, 0.55 * s, 6), new THREE.MeshStandardMaterial({ color: 0x4ca346 }));
+          leaves.position.y = 0.26 * s; fp.cropGroup.add(leaves);
+          const col = p.crop === 'turnip' ? 0xf4a261 : p.crop === 'sunberry' ? 0xf6c453 : 0x7ef7d4;
+          const fruit = new THREE.Mesh(
+            new THREE.SphereGeometry(0.28 * s, 10, 10),
+            new THREE.MeshStandardMaterial({ color: col, emissive: p.crop === 'glowmelon' ? 0x3ef0be : 0x000000, emissiveIntensity: p.crop === 'glowmelon' ? 0.65 : 0 })
+          );
+          fruit.position.y = 0.24 * s; fruit.castShadow = true; fp.cropGroup.add(fruit);
+        }
+      });
+    }
+
+    // -------------------- TREES, ORES & FORAGEABLES --------------------
+    const trees = [], ores = [], forageables = [];
+
+    function addTree(x, z, pine = false) {
+      const g = new THREE.Group();
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 2.2, 8), new THREE.MeshStandardMaterial({ color: 0x6e472b }));
+      trunk.position.y = 1.1; trunk.castShadow = true; g.add(trunk);
+      const canopy = new THREE.Group();
+      canopy.position.y = 2.4;
+      if (pine) {
+        [0, 1.1, 2.0].forEach((yy, i) => {
+          const c = new THREE.Mesh(new THREE.ConeGeometry(1.8 - i * 0.4, 2.2, 8), new THREE.MeshStandardMaterial({ color: i === 2 ? 0x4e8f61 : 0x397049 }));
+          c.position.y = yy; c.castShadow = true; canopy.add(c);
+        });
+      } else {
+        const main = new THREE.Mesh(new THREE.IcosahedronGeometry(1.65, 1), new THREE.MeshStandardMaterial({ color: 0x52994c, roughness: 0.85 }));
+        main.position.y = 0.6; main.castShadow = true; canopy.add(main);
+        const top = new THREE.Mesh(new THREE.IcosahedronGeometry(1.15, 1), new THREE.MeshStandardMaterial({ color: 0x76bf65, roughness: 0.85 }));
+        top.position.set(0.35, 1.45, 0.2); top.castShadow = true; canopy.add(top);
+      }
+      g.add(canopy);
+      g.position.set(x, getTerrainHeight(x, z), z);
+      scene.add(g);
+      trees.push({ group: g, canopy, x, z, hp: 3, respawn: 0, shake: 0, offset: Math.random() * Math.PI * 2 });
+    }
+
+    [[-12,-10],[-7,-12],[4,-13],[10,-11],[16,-12],[21,-8],[25,-3],[26,6],[24,14],[18,17],[9,16],[-2,16],[-10,14],[-21,12],[-24,3],[-22,-6]]
+      .forEach(([x, z], i) => addTree(x, z, i % 2 === 0));
+
+    function addOre(x, z, kind) {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.DodecahedronGeometry(0.95, 0), new THREE.MeshStandardMaterial({ color: kind === 'iron' ? 0x5f6e7d : 0x7e6d61, roughness: 0.8 }));
+      base.position.y = 0.5; base.castShadow = true; g.add(base);
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), new THREE.MeshStandardMaterial({ color: kind === 'copper' ? 0xf29f4b : 0xcce2f5, metalness: 0.55, roughness: 0.25 }));
+      gem.position.set(0.3, 0.95, 0.25); g.add(gem);
+      g.position.set(x, getTerrainHeight(x, z), z);
+      scene.add(g);
+      ores.push({ group: g, x, z, kind, hp: 3, respawn: 0, shake: 0 });
+    }
+    addOre(-8, -7, 'copper'); addOre(11, -7, 'iron'); addOre(22, -2, 'copper'); addOre(-12, 11, 'iron'); addOre(14, 14, 'copper');
+
+    function addForage(x, z, kind) {
+      const g = new THREE.Group();
+      if (kind === 'mushroom') {
+        const st = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.35, 8), new THREE.MeshStandardMaterial({ color: 0xf4e8d2 }));
+        st.position.y = 0.17; g.add(st);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xd9534f }));
+        cap.position.y = 0.3; g.add(cap);
+      } else {
+        const fl = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), new THREE.MeshStandardMaterial({ color: 0xffe066, emissive: 0xaa8010, emissiveIntensity: 0.25 }));
+        fl.position.y = 0.25; g.add(fl);
+      }
+      g.position.set(x, getTerrainHeight(x, z), z);
+      scene.add(g);
+      forageables.push({ group: g, x, z, kind, active: true });
+    }
+    addForage(-4, -9, 'mushroom'); addForage(7, -9, 'wildflower'); addForage(-6, 10, 'mushroom'); addForage(10, 12, 'wildflower'); addForage(20, 11, 'wildflower');
+
+    // Placed furniture
+    const placedMeshes = [];
+    function buildFurnitureMesh(item, x, z) {
+      const g = new THREE.Group();
+      if (item === 'lantern') {
+        const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 1.4, 8), new THREE.MeshStandardMaterial({ color: 0x523b29 }));
+        p.position.y = 0.7; g.add(p);
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffe89e, emissive: 0xffb830, emissiveIntensity: 1.2 }));
+        b.position.y = 1.45; g.add(b); lanternGlowMeshes.push(b);
+        const l = new THREE.PointLight(0xffcb70, 1.0, 9); l.position.y = 1.4; g.add(l); dynamicLights.push({ light: l, base: 1.8 });
+      } else if (item === 'bench') {
+        const seat = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.18, 0.65), new THREE.MeshStandardMaterial({ map: TEX.wood }));
+        seat.position.y = 0.52; seat.castShadow = true; g.add(seat);
+      } else if (item === 'flowerpot') {
+        const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.22, 0.45, 10), new THREE.MeshStandardMaterial({ color: 0xc96c4c }));
+        pot.position.y = 0.22; g.add(pot);
+        const fl = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), new THREE.MeshStandardMaterial({ color: 0xff9eb5 }));
+        fl.position.y = 0.55; g.add(fl);
+      } else {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.75, 0.16), new THREE.MeshStandardMaterial({ map: TEX.wood }));
+        rail.position.y = 0.38; rail.castShadow = true; g.add(rail);
+      }
+      g.position.set(x, getTerrainHeight(x, z), z);
+      scene.add(g); placedMeshes.push(g);
+    }
+
+    const previewMesh = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.9, 1.0), new THREE.MeshStandardMaterial({ color: 0x7ef7a3, transparent: true, opacity: 0.45 }));
+    previewMesh.visible = false;
+    scene.add(previewMesh);
+
+    // Fireflies
+    const fireflyCount = 45;
+    const ffGeo = new THREE.BufferGeometry();
+    const ffPos = new Float32Array(fireflyCount * 3);
+    for (let i = 0; i < fireflyCount; i++) {
+      ffPos[i * 3] = (Math.random() - 0.5) * 44;
+      ffPos[i * 3 + 1] = 1.0 + Math.random() * 3.5;
+      ffPos[i * 3 + 2] = (Math.random() - 0.5) * 34;
+    }
+    ffGeo.setAttribute('position', new THREE.BufferAttribute(ffPos, 3));
+    const ffMat = new THREE.PointsMaterial({ color: 0xfff08a, size: 0.26, transparent: true, opacity: 0 });
+    scene.add(new THREE.Points(ffGeo, ffMat));
+
+    // -------------------- ARTICULATED 3D CHARACTERS --------------------
+    function makeCharacter(tunicColor, hatColor = null) {
+      const root = new THREE.Group();
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xfad7bd, roughness: 0.65 });
+      const clothMat = new THREE.MeshStandardMaterial({ color: tunicColor, roughness: 0.78 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x5c3c24, roughness: 0.8 });
+      const bootMat = new THREE.MeshStandardMaterial({ color: 0x4f3622, roughness: 0.7 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x445263, roughness: 0.85 });
+
+      const torsoGroup = new THREE.Group();
+      const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.42, 8, 16), clothMat);
+      torso.scale.set(1.08, 1.0, 0.78); torso.position.y = 1.06; torso.castShadow = true; torsoGroup.add(torso);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.055, 8, 16), new THREE.MeshStandardMaterial({ color: 0xf7efe0, roughness: 0.8 }));
+      collar.rotation.x = Math.PI / 2; collar.position.y = 1.42; torsoGroup.add(collar);
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.32, 0.1, 16), bootMat);
+      belt.scale.set(1.05, 1, 0.82); belt.position.y = 0.84; torsoGroup.add(belt);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.06), new THREE.MeshStandardMaterial({ color: 0xe6b85c, metalness: 0.65, roughness: 0.3 }));
+      buckle.position.set(0, 0.84, 0.25); torsoGroup.add(buckle);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 0.22, 12), skinMat);
+      neck.position.y = 1.5; torsoGroup.add(neck);
+      root.add(torsoGroup);
+
+      const head = new THREE.Group();
+      head.position.y = 1.82;
+      const skull = new THREE.Mesh(new THREE.SphereGeometry(0.31, 20, 18), skinMat);
+      skull.scale.set(0.96, 1.06, 0.94); skull.castShadow = true; head.add(skull);
+
+      const earGeo = new THREE.SphereGeometry(0.065, 8, 8);
+      const earL = new THREE.Mesh(earGeo, skinMat), earR = new THREE.Mesh(earGeo, skinMat);
+      earL.position.set(-0.29, -0.02, -0.01); earR.position.set(0.29, -0.02, -0.01);
+      head.add(earL, earR);
+
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), new THREE.MeshStandardMaterial({ color: 0xf2bfa0, roughness: 0.6 }));
+      nose.position.set(0, -0.03, 0.29); head.add(nose);
+
+      const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const pupilMat = new THREE.MeshBasicMaterial({ color: 0x2b211a });
+      const glintMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const blushMat = new THREE.MeshBasicMaterial({ color: 0xff9ea8, transparent: true, opacity: 0.55 });
+      const eyes = [];
+      [-0.11, 0.11].forEach(ex => {
+        const eyeGroup = new THREE.Group();
+        eyeGroup.position.set(ex, 0.02, 0.26);
+        const w = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 10), eyeWhiteMat);
+        w.scale.set(0.9, 1.1, 0.45); eyeGroup.add(w);
+        const p = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), pupilMat);
+        p.position.set(0, 0, 0.018); p.scale.set(0.9, 1.1, 0.45); eyeGroup.add(p);
+        const g = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), glintMat);
+        g.position.set(0.014, 0.018, 0.032); eyeGroup.add(g);
+        head.add(eyeGroup); eyes.push(eyeGroup);
+
+        const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.052, 8, 8), blushMat);
+        cheek.scale.set(1.2, 0.65, 0.35); cheek.position.set(ex * 1.45, -0.065, 0.25); head.add(cheek);
+      });
+
+      const smile = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 6, 12, Math.PI), new THREE.MeshBasicMaterial({ color: 0x9c5a4c }));
+      smile.rotation.z = Math.PI; smile.position.set(0, -0.1, 0.265); head.add(smile);
+
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.33, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+      hairCap.position.y = 0.04; hairCap.castShadow = true; head.add(hairCap);
+      const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), hairMat);
+      hairBack.position.set(0, -0.06, -0.18); head.add(hairBack);
+      const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.18, 10, 10), hairMat);
+      bangs.scale.set(1.4, 0.55, 0.65); bangs.position.set(0, 0.16, 0.22); head.add(bangs);
+      root.add(head);
+
+      const makeLeg = x => {
+        const g = new THREE.Group(); g.position.set(x, 0.72, 0);
+        const leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.36, 6, 12), pantsMat);
+        leg.position.y = -0.28; leg.castShadow = true; g.add(leg);
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.16, 0.3), bootMat);
+        boot.position.set(0, -0.62, 0.05); boot.castShadow = true; g.add(boot);
+        return g;
+      };
+      const legL = makeLeg(-0.16), legR = makeLeg(0.16);
+      root.add(legL, legR);
+
+      const makeArm = x => {
+        const g = new THREE.Group(); g.position.set(x, 1.32, 0);
+        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.36, 6, 12), clothMat);
+        arm.position.y = -0.24; arm.castShadow = true; g.add(arm);
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.082, 10, 10), skinMat);
+        hand.position.y = -0.48; g.add(hand);
+        return g;
+      };
+      const armL = makeArm(-0.42), armR = makeArm(0.42);
+      root.add(armL, armR);
+
+      const pack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.46, 0.24), new THREE.MeshStandardMaterial({ color: 0x8b5e3c, roughness: 0.85 }));
+      pack.position.set(0, 1.12, -0.32); pack.castShadow = true; root.add(pack);
+      const flap = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.16, 0.26), new THREE.MeshStandardMaterial({ color: 0x6e472b }));
+      flap.position.set(0, 1.3, -0.32); root.add(flap);
+
+      const hatGroup = new THREE.Group();
+      const hatMat = new THREE.MeshStandardMaterial({ color: hatColor || 0xe8c77b, roughness: 0.85 });
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.62, 0.06, 20), hatMat);
+      brim.position.y = 0.22; brim.castShadow = true; hatGroup.add(brim);
+      const top = new THREE.Mesh(new THREE.CylinderGeometry(0.29, 0.34, 0.24, 16), hatMat);
+      top.position.y = 0.35; hatGroup.add(top);
+      const ribbon = new THREE.Mesh(new THREE.CylinderGeometry(0.335, 0.345, 0.06, 16), new THREE.MeshStandardMaterial({ color: 0xb8523d }));
+      ribbon.position.y = 0.27; hatGroup.add(ribbon);
+      hatGroup.visible = !!hatColor;
+      head.add(hatGroup);
+
+      return { root, torsoGroup, head, eyes, legL, legR, armL, armR, skinMat, hairMat, clothMat, hatMat, hatGroup };
+    }
+
+    function applyAppearance(ch, app) {
+      if (!ch || !app) return;
+      if (ch.skinMat) ch.skinMat.color.setHex(app.skin);
+      if (ch.hairMat) ch.hairMat.color.setHex(app.hair);
+      if (ch.clothMat) ch.clothMat.color.setHex(app.tunic);
+      if (ch.hatMat) ch.hatMat.color.setHex(app.hat);
+      if (ch.hatGroup) ch.hatGroup.visible = app.hasHat !== false;
+    }
+
+    const playerChar = makeCharacter(state.appearance.tunic, state.appearance.hasHat ? state.appearance.hat : null);
+    applyAppearance(playerChar, state.appearance);
+    playerChar.root.position.set(state.playerPos.x, 0, state.playerPos.z);
+    scene.add(playerChar.root);
+
+    const npcs = [
+      { id: 'rowan', name: 'Rowan', role: 'Forester', avatar: '🧑‍🌾', color: 0x4f7d52, x: 13.5, z: 6.5, loves: ['wood', 'stew'], line: 'Fine timber in the Whispering Woods today!' },
+      { id: 'mira', name: 'Mira', role: 'Florist', avatar: '👩‍🌾', color: 0xd48ca8, x: 18.2, z: 6.2, loves: ['sunberry', 'wildflower'], line: 'Water your Sunberries daily and watch them sparkle!' },
+      { id: 'pip', name: 'Pip', role: 'Chef', avatar: '🧑‍🍳', color: 0x4a82a8, x: 15.8, z: 9.8, loves: ['turnip', 'trout'], line: 'Nothing beats Hearty Turnip Stew over a warm campfire!' }
+    ].map(cfg => {
+      const ch = makeCharacter(cfg.color);
+      ch.root.position.set(cfg.x, 0, cfg.z);
+      scene.add(ch.root);
+      return { ...cfg, ch, homeX: cfg.x, homeZ: cfg.z, tx: cfg.x, tz: cfg.z, wait: 2 };
+    });
+
+    // Fishing Line & Bobber
+    const bobber = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), new THREE.MeshStandardMaterial({ color: 0xff5a5a }));
+    bobber.visible = false; scene.add(bobber);
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    const fishingLine = new THREE.Line(lineGeo, new THREE.LineBasicMaterial({ color: 0xffffff }));
+    fishingLine.visible = false; scene.add(fishingLine);
+
+    // Particles
+    const particles = [];
+    function spawnParticles(x, y, z, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.16), new THREE.MeshStandardMaterial({ color }));
+        m.position.set(x, y, z); scene.add(m);
+        particles.push({ mesh: m, vx: (Math.random() - 0.5) * 4, vy: 2 + Math.random() * 3, vz: (Math.random() - 0.5) * 4, life: 0.65 });
+      }
+    }
+
+    // -------------------- CONTROLS & INPUT --------------------
+    const keys = {};
+    let camYaw = 0.25, camPitch = 0.52, camDist = 14.5;
+    let isDragging = false, lastMX = 0, lastMY = 0;
+    let playerVelY = 0, isGrounded = true, walkPhase = 0, swingTimer = 0, hitStop = 0;
+    let fishing = null, activeNpc = null;
+
+    container.addEventListener('pointerdown', e => {
+      if (e.button === 0 && !fishing) { isDragging = true; lastMX = e.clientX; lastMY = e.clientY; }
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging) return;
+      camYaw -= (e.clientX - lastMX) * 0.006;
+      camPitch = Math.max(0.25, Math.min(1.15, camPitch + (e.clientY - lastMY) * 0.005));
+      lastMX = e.clientX; lastMY = e.clientY;
+      if (gameStarted) advanceTutorial(1);
+    });
+    window.addEventListener('pointerup', () => isDragging = false);
+    container.addEventListener('wheel', e => { camDist = Math.max(7, Math.min(26, camDist + e.deltaY * 0.01)); }, { passive: true });
+
+    window.addEventListener('keydown', e => {
+      keys[e.code] = true;
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab'].includes(e.code)) e.preventDefault();
+      if (!gameStarted) { if (e.code === 'Escape') closeAllModals(); return; }
+      if (e.code === 'Escape') { if (isModalOpen()) closeAllModals(); else openPauseMenu(); return; }
+      if (e.code === 'Space' && fishing?.phase === 'reel') { fishing.holding = true; return; }
+      if (e.code === 'Space' && isGrounded && !isModalOpen()) { playerVelY = 7.2; isGrounded = false; Sound.jump(); }
+      if (e.code === 'KeyE') interact();
+      if (e.code === 'KeyC') openCraftModal();
+      if (e.code === 'KeyK') openCookModal();
+      if (e.code === 'KeyI' || e.code === 'Tab') openBagModal();
+      if (e.code === 'KeyM') toggleAudio();
+      if (e.key >= '1' && e.key <= '6') { state.selectedSlot = parseInt(e.key) - 1; renderHotbar(); }
+    });
+    window.addEventListener('keyup', e => {
+      keys[e.code] = false;
+      if (e.code === 'Space' && fishing) fishing.holding = false;
+    });
+
+    // -------------------- UI HELPERS --------------------
+    function toast(msg) {
+      const el = document.createElement('div');
+      el.className = 'glass-panel px-4 py-1.5 text-sm font-extrabold text-[#2f4536] transition-all duration-300';
+      el.textContent = msg;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(-8px)'; }, 1800);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    const hasItem = (k, q = 1) => Domain.hasItem(state.inventory, k, q);
+    function addItem(k, q = 1) {
+      state.inventory[k] = (state.inventory[k] || 0) + q;
+      if (!state.hotbar.includes(k) && ITEMS[k] && ['seed', 'furniture'].includes(ITEMS[k].type)) {
+        const idx = state.hotbar.findIndex(h => !ITEMS[h] || (ITEMS[h].type !== 'tool' && !hasItem(h)));
+        if (idx !== -1) state.hotbar[idx] = k;
+      }
+      renderHotbar();
+    }
+    function removeItem(k, q = 1) {
+      if (!hasItem(k, q)) return false;
+      state.inventory[k] -= q;
+      if (state.inventory[k] <= 0) delete state.inventory[k];
+      renderHotbar(); return true;
+    }
+
+    function isModalOpen() {
+      return !document.getElementById('panelModal').classList.contains('hidden') ||
+             !document.getElementById('dialogueModal').classList.contains('hidden') ||
+             !document.getElementById('pauseMenuModal').classList.contains('hidden');
+    }
+    function closeAllModals() {
+      document.getElementById('panelModal').classList.add('hidden');
+      document.getElementById('dialogueModal').classList.add('hidden');
+      document.getElementById('pauseMenuModal').classList.add('hidden');
+    }
+    function openPauseMenu() { closeAllModals(); document.getElementById('pauseMenuModal').classList.remove('hidden'); }
+
+    function openPanel(title, sub, html) {
+      document.getElementById('panelTitle').textContent = title;
+      document.getElementById('panelSub').textContent = sub;
+      document.getElementById('panelBody').innerHTML = html;
+      document.getElementById('panelModal').classList.remove('hidden');
+    }
+
+    function openHowToPlay() {
+      document.getElementById('pauseMenuModal').classList.add('hidden');
+      const html = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+          <div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30">
+            <div class="font-extrabold text-[#324737] mb-1">🚶 Movement & Camera</div>
+            <p class="text-xs font-bold text-[#5e7261] leading-relaxed">
+              <b>WASD / Arrows</b> to walk<br/><b>Space</b> to jump<br/><b>Drag Mouse / Q & E</b> to orbit<br/><b>Scroll</b> to zoom in/out
+            </p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30">
+            <div class="font-extrabold text-[#324737] mb-1">🌾 Farming & Actions</div>
+            <p class="text-xs font-bold text-[#5e7261] leading-relaxed">
+              <b>E</b> to interact, farm, fish, talk<br/><b>1 – 6</b> to switch hotbar tools<br/><b>C</b> Crafting • <b>K</b> Cooking • <b>I / Tab</b> Bag<br/><b>Esc</b> Pause Menu • <b>M</b> Mute Audio
+            </p>
+          </div>
+        </div>
+        <div class="mt-3 p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-xs font-bold text-emerald-900">
+          💡 Tip: Sleep at your cottage door to advance the day, restore Energy, and grow watered crops!
+        </div>`;
+      openPanel('📖 How to Play', 'Controls and cozy life-sim basics.', html);
+    }
+
+    function openSettings() {
+      document.getElementById('pauseMenuModal').classList.add('hidden');
+      const isMuted = document.getElementById('muteBtn').textContent === '🔇';
+      const bloomOn = bloomPass ? bloomPass.enabled : false;
+      const html = `
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30 flex items-center justify-between">
+            <div><div class="font-extrabold text-sm">Audio & Ambient Music</div><div class="text-[11px] font-bold text-[#5e7261]">Toggle sound effects and cozy chords</div></div>
+            <button id="setAudioBtn" class="btn-sage px-4 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">${isMuted ? '🔇 Muted' : '🔊 On'}</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30 flex items-center justify-between">
+            <div><div class="font-extrabold text-sm">Glow / Bloom Post-Processing</div><div class="text-[11px] font-bold text-[#5e7261]">Soft lantern and sunset glow effects</div></div>
+            <button id="setBloomBtn" class="btn-cream px-4 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">${bloomPass ? (bloomOn ? '✨ On' : 'Off') : 'Unavailable'}</button>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200 flex items-center justify-between">
+            <div><div class="font-extrabold text-sm text-rose-900">Reset Saved Game</div><div class="text-[11px] font-bold text-rose-700">Clears localStorage progress and reloads</div></div>
+            <button id="setResetBtn" class="px-4 py-1.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer">Reset</button>
+          </div>
+        </div>`;
+      openPanel('⚙️ Settings', 'Customize your Sunvale Haven experience.', html);
+      document.getElementById('setAudioBtn').onclick = () => { toggleAudio(); openSettings(); };
+      document.getElementById('setBloomBtn').onclick = () => { if (!bloomPass) return; bloomPass.enabled = !bloomPass.enabled; openSettings(); };
+      document.getElementById('setResetBtn').onclick = () => { Persistence.clear(); location.reload(); };
+    }
+
+    function openCustomizeModal() {
+      document.getElementById('pauseMenuModal').classList.add('hidden');
+      if (!state.appearance) state.appearance = createInitialState().appearance;
+      const app = state.appearance;
+      const swatchRow = (key, colors) => colors.map(c => {
+        const hex = '#' + c.toString(16).padStart(6, '0');
+        const active = app[key] === c ? 'ring-2 ring-offset-2 ring-[#39553e] scale-110' : '';
+        return `<button data-k="${key}" data-c="${c}" class="app-swatch w-8 h-8 rounded-full border-2 border-white shadow cursor-pointer transition-transform ${active}" style="background:${hex}"></button>`;
+      }).join('');
+      const html = `
+        <div class="space-y-4">
+          <div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30"><div class="font-extrabold text-sm mb-2">Skin Tone</div><div class="flex flex-wrap gap-2.5">${swatchRow('skin', [0xfde3cf, 0xfad7bd, 0xe8b896, 0xc88d65, 0x9b6440, 0x6a4129])}</div></div>
+          <div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30"><div class="font-extrabold text-sm mb-2">Hair Color</div><div class="flex flex-wrap gap-2.5">${swatchRow('hair', [0x2b2019, 0x5c3c24, 0x8d5524, 0xc98a4b, 0xe8c468, 0xb85042, 0x5a7fa6, 0x8e6ca6])}</div></div>
+          <div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30"><div class="font-extrabold text-sm mb-2">Outfit / Tunic</div><div class="flex flex-wrap gap-2.5">${swatchRow('tunic', [0xd96f55, 0x527858, 0x4a82a8, 0xd48ca8, 0xd4a43f, 0x7a5ea8, 0x3b4856])}</div></div>
+          <div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30">
+            <div class="flex items-center justify-between mb-2"><div class="font-extrabold text-sm">Straw Hat</div><button id="toggleHatBtn" class="btn-cream px-3 py-1 rounded-lg text-xs font-extrabold cursor-pointer">${app.hasHat ? '👒 Hat On' : 'No Hat'}</button></div>
+            <div class="flex flex-wrap gap-2.5">${swatchRow('hat', [0xe8c77b, 0xd9a05b, 0xf4e8d2, 0x749f7b, 0xc96c4c, 0x4a6b8a])}</div>
+          </div>
+          <div class="flex justify-end"><button id="doneCustomizeBtn" class="btn-sage px-6 py-2 rounded-xl font-extrabold text-sm cursor-pointer">Done</button></div>
+        </div>`;
+      openPanel('🎨 Customize Character', 'Changes update your 3D character instantly.', html);
+      document.querySelectorAll('.app-swatch').forEach(btn => btn.onclick = () => {
+        app[btn.dataset.k] = parseInt(btn.dataset.c, 10);
+        if (btn.dataset.k === 'hat') app.hasHat = true;
+        applyAppearance(playerChar, app); saveGame(true); openCustomizeModal();
+      });
+      document.getElementById('toggleHatBtn').onclick = () => { app.hasHat = !app.hasHat; applyAppearance(playerChar, app); saveGame(true); openCustomizeModal(); };
+      document.getElementById('doneCustomizeBtn').onclick = () => { saveGame(true); closeAllModals(); toast('✨ Look updated!'); };
+    }
+
+    function toggleAudio() {
+      const m = Sound.toggleMute();
+      document.getElementById('muteBtn').textContent = m ? '🔇' : '🔊';
+    }
+
+    function renderHotbar() {
+      const hb = document.getElementById('hotbar');
+      hb.innerHTML = '';
+      state.hotbar.forEach((k, i) => {
+        const it = ITEMS[k];
+        const qty = it && it.type !== 'tool' ? (state.inventory[k] || 0) : null;
+        const btn = document.createElement('button');
+        btn.className = `slot relative flex items-center justify-center cursor-pointer ${state.selectedSlot === i ? 'active' : ''}`;
+        btn.innerHTML = `<span class="absolute top-0.5 left-1.5 text-[10px] font-extrabold text-[#5c7260]">${i + 1}</span>
+          <span class="text-2xl">${it ? it.icon : ''}</span>
+          ${qty !== null && qty > 0 ? `<span class="absolute bottom-0.5 right-1 text-[10px] font-extrabold px-1 rounded bg-[#39553e] text-white">${qty}</span>` : ''}
+          ${k === 'watering_can' ? `<span class="absolute bottom-0.5 right-1 text-[9px] font-extrabold px-1 rounded bg-sky-700 text-white">${state.water}</span>` : ''}`;
+        btn.onclick = () => { state.selectedSlot = i; renderHotbar(); };
+        hb.appendChild(btn);
+      });
+      const sel = state.hotbar[state.selectedSlot];
+      document.getElementById('selectedLabel').textContent = sel ? ITEMS[sel].name : 'Empty';
+    }
+
+    function openBagModal() {
+      const entries = Object.entries(state.inventory).filter(([, q]) => q > 0);
+      const html = entries.length ? `<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">` + entries.map(([k, q]) => {
+        const it = ITEMS[k];
+        return `<div class="p-3 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30 text-center">
+          <div class="text-3xl">${it.icon}</div><div class="font-extrabold text-sm mt-1">${it.name} ×${q}</div>
+          ${it.energy ? `<button data-eat="${k}" class="eat-btn btn-sage mt-2 px-3 py-1 rounded-lg text-xs font-extrabold cursor-pointer">Eat (+${it.energy}⚡)</button>` : ''}
+        </div>`;
+      }).join('') + `</div>` : '<p class="text-center font-bold text-[#5e7261] py-8">Your bag is empty.</p>';
+      openPanel('🎒 Inventory', 'Harvest, forage, craft, or eat food to restore energy.', html);
+      document.querySelectorAll('.eat-btn').forEach(b => b.onclick = () => {
+        const k = b.dataset.eat;
+        if (removeItem(k, 1)) { state.energy = Math.min(state.maxEnergy, state.energy + ITEMS[k].energy); Sound.harvest(); toast(`Ate ${ITEMS[k].name}! (+${ITEMS[k].energy} Energy)`); openBagModal(); }
+      });
+    }
+
+    function openCraftModal() {
+      const html = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">` + CRAFT_RECIPES.map(r => {
+        const out = ITEMS[r.out], can = Domain.canCraft(state.inventory, r);
+        const req = Object.entries(r.req).map(([k, q]) => `${ITEMS[k].icon}${ITEMS[k].name} ${state.inventory[k] || 0}/${q}`).join(' • ');
+        return `<div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30 flex items-center gap-3">
+          <span class="text-3xl">${out.icon}</span><div class="flex-1"><div class="font-extrabold text-sm">${out.name} ×${r.qty}</div><div class="text-[11px] font-bold text-[#5e7261]">${req}</div></div>
+          <button data-r="${r.id}" class="craft-go btn-sage px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${can ? '' : 'opacity-45'}">Craft</button>
+        </div>`;
+      }).join('') + `</div>`;
+      openPanel('🔨 Crafting Bench', 'Craft cozy 3D decorations and place them in your yard!', html);
+      document.querySelectorAll('.craft-go').forEach(b => b.onclick = () => {
+        const r = CRAFT_RECIPES.find(x => x.id === b.dataset.r);
+        if (!Domain.canCraft(state.inventory, r)) { toast('Missing materials!'); return; }
+        Object.entries(r.req).forEach(([k, q]) => removeItem(k, q));
+        addItem(r.out, r.qty); Sound.craft(); toast(`Crafted ${ITEMS[r.out].name}!`); openCraftModal();
+      });
+    }
+
+    function openCookModal() {
+      const html = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">` + COOK_RECIPES.map(r => {
+        const out = ITEMS[r.out], can = Domain.canCraft(state.inventory, r);
+        const req = Object.entries(r.req).map(([k, q]) => `${ITEMS[k].icon}${ITEMS[k].name} ${state.inventory[k] || 0}/${q}`).join(' • ');
+        return `<div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30 flex items-center gap-3">
+          <span class="text-3xl">${out.icon}</span><div class="flex-1"><div class="font-extrabold text-sm">${out.name}</div><div class="text-[11px] font-bold text-[#5e7261]">${req}</div></div>
+          <button data-r="${r.id}" class="cook-go btn-gold px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer ${can ? '' : 'opacity-45'}">Cook</button>
+        </div>`;
+      }).join('') + `</div>`;
+      openPanel('🍲 Campfire Cooking', 'Whip up warm meals that restore Energy or sell for Gold.', html);
+      document.querySelectorAll('.cook-go').forEach(b => b.onclick = () => {
+        const r = COOK_RECIPES.find(x => x.id === b.dataset.r);
+        if (!Domain.canCraft(state.inventory, r)) { toast('Missing ingredients!'); return; }
+        Object.entries(r.req).forEach(([k, q]) => removeItem(k, q));
+        addItem(r.out, r.qty); Sound.harvest(); toast(`Cooked ${ITEMS[r.out].name}!`); openCookModal();
+      });
+    }
+
+    function openShopModal() {
+      const html = `<div class="space-y-2.5">` + ['turnip_seed', 'sunberry_seed', 'glowmelon_seed'].map(k => {
+        const it = ITEMS[k];
+        return `<div class="p-3.5 rounded-2xl bg-[#fffdf6] border border-[#5b7c62]/30 flex items-center justify-between">
+          <div class="flex items-center gap-3"><span class="text-3xl">${it.icon}</span><div><div class="font-extrabold text-sm">${it.name}</div><div class="text-[11px] font-bold text-[#5e7261]">${it.desc}</div></div></div>
+          <button data-buy="${k}" class="buy-go btn-gold px-3.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer">🪙 ${it.buy}g</button>
+        </div>`;
+      }).join('') + `</div>`;
+      openPanel('🏪 Village Market Stall', `You have ${state.gold}g to spend on seeds.`, html);
+      document.querySelectorAll('.buy-go').forEach(b => b.onclick = () => {
+        const k = b.dataset.buy, cost = ITEMS[k].buy;
+        if (state.gold < cost) { toast('Not enough Gold!'); return; }
+        state.gold -= cost; addItem(k, 1); Sound.coin(); openShopModal();
+      });
+    }
+
+    function openDialogue(npc) {
+      activeNpc = npc; Sound.talk();
+      document.getElementById('npcAvatar').textContent = npc.avatar;
+      document.getElementById('npcName').textContent = npc.name;
+      document.getElementById('npcRole').textContent = npc.role;
+      const h = state.hearts[npc.id] || 1;
+      document.getElementById('npcHearts').textContent = '❤️'.repeat(Math.min(5, h)) + '🤍'.repeat(Math.max(0, 5 - h));
+      document.getElementById('npcSpeech').textContent = `"${npc.line}"`;
+      const q = state.quests[npc.id];
+      const qb = document.getElementById('npcQuestBox'), qBtn = document.getElementById('npcQuestBtn');
+      if (q && q.status !== 'done') {
+        qb.classList.remove('hidden'); qBtn.classList.remove('hidden');
+        qb.textContent = `📜 ${q.title}: ${q.desc} (Reward: ${q.gold}g + ${q.rQty} ${ITEMS[q.reward].name})`;
+        qBtn.textContent = q.status === 'available' ? 'Accept Quest' : hasItem(q.req, q.qty) ? 'Complete Quest!' : `Need ${q.qty} ${ITEMS[q.req].name}`;
+      } else {
+        qb.classList.add('hidden'); qBtn.classList.add('hidden');
+      }
+      document.getElementById('dialogueModal').classList.remove('hidden');
+    }
+
+    // -------------------- INTERACTION --------------------
+    function findTarget() {
+      const px = playerChar.root.position.x, pz = playerChar.root.position.z;
+      const dist = (x, z) => Math.hypot(x - px, z - pz);
+
+      for (const n of npcs) if (dist(n.ch.root.position.x, n.ch.root.position.z) < 2.8) return { kind: 'npc', obj: n, pos: n.ch.root.position, label: `[E] Talk to ${n.name}` };
+      if (dist(0, -1.6) < 2.6) return { kind: 'sleep', pos: new THREE.Vector3(0, 2.6, -2.5), label: '[E] Sleep (Next Day)' };
+      if (dist(5.8, -1.8) < 2.4) return { kind: 'bin', pos: new THREE.Vector3(5.8, 1.4, -1.8), label: '[E] Ship Goods for Gold' };
+      if (dist(-5.2, -1.6) < 2.4) return { kind: 'craft', pos: new THREE.Vector3(-5.2, 1.4, -1.6), label: '[E] Crafting Bench' };
+      if (dist(5.2, 2.2) < 2.4) return { kind: 'cook', pos: new THREE.Vector3(5.2, 1.6, 2.2), label: '[E] Cook at Campfire' };
+      if (dist(16, 2.6) < 3.0) return { kind: 'shop', pos: new THREE.Vector3(16, 2.6, 2.2), label: '[E] Village Shop' };
+      if (dist(-9.6, 3) < 2.6) return { kind: state.hotbar[state.selectedSlot] === 'watering_can' ? 'refill' : 'fish', pos: new THREE.Vector3(-9.8, 1.2, 3), label: state.hotbar[state.selectedSlot] === 'watering_can' ? '[E] Refill Watering Can' : '[E] Cast Fishing Line' };
+
+      for (const fp of farmPlots) {
+        if (dist(fp.x, fp.z) < 1.75) {
+          const p = state.plots[fp.idx];
+          if (p.crop && p.stage >= 3) return { kind: 'harvest', fp, pos: new THREE.Vector3(fp.x, 1.0, fp.z), label: `[E] Harvest ${ITEMS[p.crop].name}` };
+          const held = state.hotbar[state.selectedSlot];
+          if (held === 'hoe' && p.state === 'grass') return { kind: 'hoe', fp, pos: new THREE.Vector3(fp.x, 0.8, fp.z), label: '[E] Till Soil' };
+          if (ITEMS[held]?.type === 'seed' && p.state !== 'grass' && !p.crop) return { kind: 'plant', fp, seed: held, pos: new THREE.Vector3(fp.x, 0.8, fp.z), label: `[E] Plant ${ITEMS[held].name}` };
+          if (held === 'watering_can' && p.state === 'dry') return { kind: 'water', fp, pos: new THREE.Vector3(fp.x, 0.8, fp.z), label: '[E] Water Plot' };
+        }
+      }
+      for (const f of forageables) if (f.active && dist(f.x, f.z) < 2.0) return { kind: 'forage', obj: f, pos: f.group.position, label: `[E] Pick ${ITEMS[f.kind].name}` };
+      for (const t of trees) if (t.respawn <= state.day && dist(t.x, t.z) < 2.6) return { kind: 'tree', obj: t, pos: t.group.position.clone().add(new THREE.Vector3(0, 2.2, 0)), label: '[E] Chop Tree' };
+      for (const o of ores) if (o.respawn <= state.day && dist(o.x, o.z) < 2.4) return { kind: 'ore', obj: o, pos: o.group.position.clone().add(new THREE.Vector3(0, 1.4, 0)), label: `[E] Mine ${o.kind}` };
+
+      const held = state.hotbar[state.selectedSlot];
+      if (held && ITEMS[held]?.type === 'furniture' && hasItem(held)) {
+        const fx = px + Math.sin(playerChar.root.rotation.y) * 2.2;
+        const fz = pz + Math.cos(playerChar.root.rotation.y) * 2.2;
+        return { kind: 'place', item: held, x: fx, z: fz, pos: new THREE.Vector3(fx, 1.2, fz), label: `[E] Place ${ITEMS[held].name}` };
+      }
+      return null;
+    }
+
+    function spendEnergy(c) {
+      if (state.energy < c) { toast('Too tired! Eat food or sleep in your cottage.'); return false; }
+      state.energy = Math.max(0, state.energy - c); return true;
+    }
+
+    function interact() {
+      if (!gameStarted || isModalOpen() || fishing) return;
+      Sound.unlock();
+      const t = findTarget();
+      if (!t) return;
+      if (t.kind === 'npc') { openDialogue(t.obj); advanceTutorial(3); }
+      else if (t.kind === 'sleep') sleepNextDay();
+      else if (t.kind === 'bin') sellAll();
+      else if (t.kind === 'craft') openCraftModal();
+      else if (t.kind === 'cook') openCookModal();
+      else if (t.kind === 'shop') openShopModal();
+      else if (t.kind === 'refill') { state.water = state.maxWater; Sound.splash(); toast('💧 Watering Can refilled!'); renderHotbar(); }
+      else if (t.kind === 'fish') startFishing();
+      else if (t.kind === 'harvest') {
+        const p = state.plots[t.fp.idx];
+        addItem(p.crop, 1); Sound.harvest(); spawnParticles(t.fp.x, 0.5, t.fp.z, 0xffe066, 10);
+        toast(`Harvested ${ITEMS[p.crop].name}!`); p.crop = null; p.stage = 0; syncFarmVisuals();
+        advanceTutorial(2);
+      } else if (t.kind === 'hoe') {
+        if (!spendEnergy(3)) return;
+        state.plots[t.fp.idx].state = 'dry'; Sound.hoe(); spawnParticles(t.fp.x, 0.2, t.fp.z, 0x9c7048, 8); syncFarmVisuals();
+      } else if (t.kind === 'plant') {
+        if (!removeItem(t.seed, 1)) return;
+        const p = state.plots[t.fp.idx]; p.crop = ITEMS[t.seed].crop; p.stage = 0; Sound.craft(); syncFarmVisuals();
+      } else if (t.kind === 'water') {
+        if (state.water <= 0) { toast('Empty! Refill at Mirror Pond.'); return; }
+        if (!spendEnergy(2)) return;
+        state.water--; state.plots[t.fp.idx].state = 'wet'; Sound.water(); spawnParticles(t.fp.x, 0.3, t.fp.z, 0x67c8f5, 8); syncFarmVisuals(); renderHotbar();
+      } else if (t.kind === 'forage') {
+        t.obj.active = false; t.obj.group.visible = false; addItem(t.obj.kind, 1); Sound.harvest(); toast(`Picked ${ITEMS[t.obj.kind].name}!`);
+      } else if (t.kind === 'tree') {
+        if (!spendEnergy(4)) return;
+        t.obj.hp--; t.obj.shake = 0.22; hitStop = 0.04; Sound.chop(); spawnParticles(t.obj.x, 1.5, t.obj.z, 0x8b5e3c, 8);
+        if (t.obj.hp <= 0) { t.obj.respawn = state.day + 2; t.obj.group.visible = false; t.obj.hp = 3; addItem('wood', 4); toast('+4 Wood!'); }
+      } else if (t.kind === 'ore') {
+        if (!spendEnergy(5)) return;
+        t.obj.hp--; t.obj.shake = 0.22; hitStop = 0.04; Sound.mine(); spawnParticles(t.obj.x, 0.8, t.obj.z, 0xffd599, 9);
+        if (t.obj.hp <= 0) { t.obj.respawn = state.day + 2; t.obj.group.visible = false; t.obj.hp = 3; addItem(t.obj.kind, 2); addItem('stone', 1); toast(`+2 ${ITEMS[t.obj.kind].name} & +1 Stone!`); }
+      } else if (t.kind === 'place') {
+        if (removeItem(t.item, 1)) {
+          state.furniture.push({ item: t.item, x: t.x, z: t.z });
+          buildFurnitureMesh(t.item, t.x, t.z); Sound.craft(); toast(`Placed ${ITEMS[t.item].name}!`);
+        }
+      }
+    }
+
+    function sellAll() {
+      let gold = 0, count = 0;
+      for (const [k, q] of Object.entries({ ...state.inventory })) {
+        if (ITEMS[k]?.sell && ['crop', 'fish', 'forage', 'food'].includes(ITEMS[k].type)) {
+          gold += ITEMS[k].sell * q; count += q; delete state.inventory[k];
+        }
+      }
+      if (!count) { toast('Nothing to ship yet!'); return; }
+      state.gold += gold; Sound.coin(); renderHotbar(); toast(`🪙 Shipped ${count} items for ${gold}g!`);
+    }
+
+    function sleepNextDay() {
+      state.day++; state.time = 7 * 60; state.energy = state.maxEnergy; state.giftedToday = {};
+      state.plots.forEach(p => { if (p.crop && p.state === 'wet' && p.stage < 3) p.stage++; if (p.state === 'wet') p.state = 'dry'; });
+      trees.forEach(t => { if (t.respawn <= state.day) t.group.visible = true; });
+      ores.forEach(o => { if (o.respawn <= state.day) o.group.visible = true; });
+      forageables.forEach(f => { f.active = true; f.group.visible = true; });
+      syncFarmVisuals(); Sound.harvest(); saveGame(true);
+      toast(`🌅 Good morning! Day ${state.day}`);
+    }
+
+    function startFishing() {
+      if (!spendEnergy(4)) return;
+      Sound.splash();
+      fishing = { phase: 'wait', timer: 1.4, zonePos: 35, zoneW: 28, fishPos: 50, fishVel: 30, progress: 45, holding: false };
+      bobber.position.set(-12.8, -0.15, 3); bobber.visible = true; fishingLine.visible = true;
+      toast('🎣 Waiting for a bite...');
+    }
+    function endFishing() {
+      fishing = null; bobber.visible = false; fishingLine.visible = false;
+      document.getElementById('fishingModal').classList.add('hidden');
+    }
+
+    function saveGame(silent = false) {
+      state.playerPos = { x: playerChar.root.position.x, y: 0, z: playerChar.root.position.z };
+      if (Persistence.save(state) && !silent) toast('💾 Saved!');
+    }
+
+    // -------------------- MAIN LOOP --------------------
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      if (hitStop > 0) { hitStop -= dt; renderer.render(scene, camera); return; }
+
+      skyMat.uniforms.uTime.value = t;
+      waterUniforms.uTime.value = t;
+      waterUniforms.uSunDir.value.copy(sunLight.position).normalize();
+      skyMat.uniforms.sunDir.value.copy(sunLight.position).normalize();
+      pondFish.forEach(f => {
+        f.angle += f.speed * dt;
+        f.mesh.position.set(POND_CENTER.x + Math.cos(f.angle) * f.rad, -0.35, POND_CENTER.y + Math.sin(f.angle) * f.rad * 0.78);
+        f.mesh.rotation.z = f.angle;
+      });
+      lilyPads.forEach((lp, i) => lp.position.y = -0.18 + Math.sin(t * 2 + i) * 0.03);
+      smokePuffs.forEach(s => {
+        s.mesh.position.y += dt * 0.9; s.mesh.position.x += dt * 0.3;
+        s.mesh.scale.setScalar(1 + (s.mesh.position.y - 6.4) * 0.25);
+        if (s.mesh.position.y > 10.5) { s.mesh.position.set(2, 6.4, -5.1); s.mesh.scale.setScalar(1); }
+      });
+      flameMesh.scale.y = 0.85 + Math.sin(t * 14) * 0.22;
+      fJet.scale.setScalar(0.85 + Math.sin(t * 8) * 0.2);
+
+      trees.forEach(tr => {
+        tr.canopy.rotation.z = tr.shake > 0 ? Math.sin(t * 50) * 0.14 : Math.sin(t * 1.4 + tr.offset) * 0.04;
+        if (tr.shake > 0) tr.shake -= dt;
+      });
+      ores.forEach(o => { if (o.shake > 0) { o.group.position.x = o.x + Math.sin(t * 60) * 0.08; o.shake -= dt; } else o.group.position.x = o.x; });
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.life -= dt; p.vy -= 9 * dt;
+        p.mesh.position.x += p.vx * dt; p.mesh.position.y += p.vy * dt; p.mesh.position.z += p.vz * dt;
+        p.mesh.scale.setScalar(Math.max(0.01, p.life));
+        if (p.life <= 0) { scene.remove(p.mesh); particles.splice(i, 1); }
+      }
+
+      if (gameStarted) state.time = (state.time + dt * 2.2) % 1440;
+      const hrs = state.time / 60;
+      const isNight = hrs < 6 || hrs >= 20;
+      const dusk = hrs >= 17 && hrs < 20;
+      const sunAngle = ((hrs - 6) / 14) * Math.PI;
+      sunLight.position.set(Math.cos(sunAngle) * 32, Math.max(6, Math.sin(sunAngle) * 34), 16);
+      if (isNight) {
+        skyMat.uniforms.topColor.value.setHex(0x16223e); skyMat.uniforms.bottomColor.value.setHex(0x2b3e5c);
+        skyMat.uniforms.cloudOpacity.value = 0.14; scene.fog.color.setHex(0x1e2c44);
+        sunLight.intensity = 0.25; hemiLight.intensity = 0.35; ffMat.opacity = 0.92;
+      } else if (dusk) {
+        skyMat.uniforms.topColor.value.setHex(0x4c5d8a); skyMat.uniforms.bottomColor.value.setHex(0xf2a56b);
+        skyMat.uniforms.cloudOpacity.value = 0.42; scene.fog.color.setHex(0xd6a58a);
+        sunLight.intensity = 0.85; hemiLight.intensity = 0.6; ffMat.opacity = 0.5;
+      } else {
+        skyMat.uniforms.topColor.value.setHex(0x5b9bd5); skyMat.uniforms.bottomColor.value.setHex(0xf2f0d4);
+        skyMat.uniforms.cloudOpacity.value = 0.48; scene.fog.color.setHex(0xcfe4d8);
+        sunLight.intensity = 1.55; hemiLight.intensity = 0.85; ffMat.opacity = 0;
+      }
+      const nightGlow = isNight ? 1.0 : dusk ? 0.55 : 0.12;
+      dynamicLights.forEach(dl => { dl.light.intensity = dl.base * nightGlow + (dl.flicker ? Math.sin(t * 12) * 0.25 : 0); });
+      lanternGlowMeshes.forEach(m => m.material.emissiveIntensity = isNight ? 1.8 : dusk ? 1.0 : 0.25);
+
+      if (!gameStarted) {
+        const a = t * 0.14;
+        camera.position.set(Math.sin(a) * 18, 8.5, Math.cos(a) * 18 + 2);
+        camera.lookAt(0, 1.5, -1);
+      } else {
+        if (keys['KeyQ']) { camYaw += 1.6 * dt; advanceTutorial(1); }
+        if (keys['KeyE'] && !findTarget()) camYaw -= 1.6 * dt;
+
+        let moving = false;
+        if (!isModalOpen() && !fishing) {
+          let ix = 0, iz = 0;
+          if (keys['KeyW'] || keys['ArrowUp']) iz -= 1;
+          if (keys['KeyS'] || keys['ArrowDown']) iz += 1;
+          if (keys['KeyA'] || keys['ArrowLeft']) ix -= 1;
+          if (keys['KeyD'] || keys['ArrowRight']) ix += 1;
+          if (ix || iz) {
+            advanceTutorial(0);
+            const len = Math.hypot(ix, iz); ix /= len; iz /= len;
+            const fwdX = -Math.sin(camYaw), fwdZ = -Math.cos(camYaw);
+            const rightX = Math.cos(camYaw), rightZ = -Math.sin(camYaw);
+            const mx = fwdX * (-iz) + rightX * ix;
+            const mz = fwdZ * (-iz) + rightZ * ix;
+            const nx = Math.max(-28, Math.min(28, playerChar.root.position.x + mx * 6.8 * dt));
+            const nz = Math.max(-24, Math.min(24, playerChar.root.position.z + mz * 6.8 * dt));
+            if (Math.sqrt(((nx - POND_CENTER.x) / (POND_RX - 0.6)) ** 2 + ((nz - POND_CENTER.y) / (POND_RZ - 0.6)) ** 2) > 1.0) {
+              playerChar.root.position.x = nx; playerChar.root.position.z = nz;
+            }
+            const targetRot = Math.atan2(mx, mz);
+            playerChar.root.rotation.y += Domain.normalizeAngleDiff(targetRot, playerChar.root.rotation.y) * Math.min(1, dt * 12);
+            moving = true; walkPhase += dt * 11;
+          }
+        }
+        const groundY = getTerrainHeight(playerChar.root.position.x, playerChar.root.position.z);
+        playerVelY -= 20 * dt;
+        playerChar.root.position.y += playerVelY * dt;
+        if (playerChar.root.position.y <= groundY) { playerChar.root.position.y = groundY; playerVelY = 0; isGrounded = true; }
+
+        playerChar.legL.rotation.x = moving ? Math.sin(walkPhase) * 0.65 : 0;
+        playerChar.legR.rotation.x = moving ? -Math.sin(walkPhase) * 0.65 : 0;
+        playerChar.armL.rotation.x = moving ? -Math.sin(walkPhase) * 0.55 : 0;
+        playerChar.armR.rotation.x = swingTimer > 0 ? -1.4 + Math.sin(swingTimer * 18) * 0.6 : (moving ? Math.sin(walkPhase) * 0.55 : 0);
+        if (swingTimer > 0) swingTimer -= dt;
+
+        npcs.forEach(n => {
+          const distNpc = Math.hypot(n.tx - n.ch.root.position.x, n.tz - n.ch.root.position.z);
+          if (distNpc > 0.25) {
+            n.ch.root.position.x += ((n.tx - n.ch.root.position.x) / distNpc) * 1.4 * dt;
+            n.ch.root.position.z += ((n.tz - n.ch.root.position.z) / distNpc) * 1.4 * dt;
+            n.ch.root.rotation.y = Math.atan2(n.tx - n.ch.root.position.x, n.tz - n.ch.root.position.z);
+          } else {
+            n.wait -= dt;
+            if (n.wait <= 0) { n.wait = 2 + Math.random() * 3; n.tx = n.homeX + (Math.random() - 0.5) * 3.5; n.tz = n.homeZ + (Math.random() - 0.5) * 3.5; }
+          }
+          n.ch.head.position.y = 1.78 + Math.sin(t * 3 + n.homeX) * 0.03;
+        });
+
+        playerChar.torsoGroup.position.y = Math.sin(t * 2.6) * 0.02;
+        const pBlink = (t % 4.2) > 4.08 ? 0.12 : 1.0;
+        playerChar.eyes.forEach(e => e.scale.y = pBlink);
+        npcs.forEach((n, idx) => {
+          n.ch.torsoGroup.position.y = Math.sin(t * 2.4 + idx * 1.7) * 0.018;
+          const b = ((t + idx * 1.3) % 4.6) > 4.48 ? 0.12 : 1.0;
+          n.ch.eyes.forEach(e => e.scale.y = b);
+        });
+
+        const cx = playerChar.root.position.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+        const cy = playerChar.root.position.y + 1.8 + Math.sin(camPitch) * camDist;
+        const cz = playerChar.root.position.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+        camera.position.lerp(new THREE.Vector3(cx, cy, cz), Math.min(1, dt * 8));
+        camera.lookAt(playerChar.root.position.x, playerChar.root.position.y + 1.4, playerChar.root.position.z);
+
+        if (fishing) {
+          lineGeo.setFromPoints([playerChar.root.position.clone().add(new THREE.Vector3(0, 1.5, 0)), bobber.position]);
+          if (fishing.phase === 'wait') {
+            bobber.position.y = -0.15 + Math.sin(t * 6) * 0.06;
+            fishing.timer -= dt;
+            if (fishing.timer <= 0) { fishing.phase = 'reel'; Sound.splash(); document.getElementById('fishingModal').classList.remove('hidden'); }
+          } else {
+            fishing.zonePos = Math.max(0, Math.min(100 - fishing.zoneW, fishing.zonePos + (fishing.holding ? 64 : -46) * dt));
+            if (Math.random() < dt * 2.2) fishing.fishVel = (Math.random() - 0.5) * 90;
+            fishing.fishPos += fishing.fishVel * dt;
+            if (fishing.fishPos < 6 || fishing.fishPos > 94) fishing.fishVel *= -1;
+            const inZone = fishing.fishPos >= fishing.zonePos && fishing.fishPos <= fishing.zonePos + fishing.zoneW;
+            fishing.progress = Math.max(0, Math.min(100, fishing.progress + (inZone ? 36 : -22) * dt));
+            document.getElementById('fishZone').style.left = fishing.zonePos + '%';
+            document.getElementById('fishMarker').style.left = fishing.fishPos + '%';
+            document.getElementById('fishProgress').style.width = fishing.progress + '%';
+            if (fishing.progress >= 100) {
+              const r = Math.random(), fKey = r < 0.12 ? 'koi' : r < 0.48 ? 'trout' : 'sunfish';
+              addItem(fKey, 1); Sound.harvest(); toast(`Caught a ${ITEMS[fKey].name}!`); endFishing();
+            } else if (fishing.progress <= 0) { toast('The fish got away!'); endFishing(); }
+          }
+        }
+
+        const tgt = findTarget();
+        previewMesh.visible = !!(tgt && tgt.kind === 'place');
+        if (previewMesh.visible) previewMesh.position.set(tgt.x, getTerrainHeight(tgt.x, tgt.z) + 0.45, tgt.z);
+
+        const promptEl = document.getElementById('worldPrompt');
+        if (tgt && !isModalOpen() && !fishing) {
+          const p3 = tgt.pos.clone().project(camera);
+          if (p3.z < 1) {
+            promptEl.style.left = ((p3.x * 0.5 + 0.5) * window.innerWidth) + 'px';
+            promptEl.style.top = ((-p3.y * 0.5 + 0.5) * window.innerHeight) + 'px';
+            promptEl.textContent = tgt.label;
+            promptEl.classList.remove('hidden');
+          } else promptEl.classList.add('hidden');
+        } else promptEl.classList.add('hidden');
+
+        const h = Math.floor(hrs), m = Math.floor((state.time % 60) / 5) * 5;
+        document.getElementById('dayLabel').textContent = `Day ${state.day}`;
+        document.getElementById('clockLabel').textContent = `${String(h % 12 || 12).padStart(2, '0')}:${String(m).padStart(2, '0')} ${h >= 12 ? 'PM' : 'AM'}`;
+        document.getElementById('goldLabel').textContent = state.gold;
+        document.getElementById('timeIcon').textContent = isNight ? '🌙' : dusk ? '🌅' : '☀️';
+        document.getElementById('energyFill').style.width = `${(state.energy / state.maxEnergy) * 100}%`;
+        document.getElementById('energyText').textContent = Math.round(state.energy);
+
+        document.getElementById('zoneLabel').textContent = Domain.computeZone(playerChar.root.position.x, playerChar.root.position.z, POND_CENTER);
+
+        const activeQ = Object.entries(state.quests).find(([, q]) => q.status === 'active') ||
+                        Object.entries(state.quests).find(([, q]) => q.status === 'available');
+        const pillEl = document.getElementById('questPillText');
+        if (activeQ) {
+          const [id, q] = activeQ;
+          const have = state.inventory[q.req] || 0;
+          const npcName = id.charAt(0).toUpperCase() + id.slice(1);
+          pillEl.textContent = q.status === 'active'
+            ? `${q.title}: ${Math.min(have, q.qty)}/${q.qty} ${ITEMS[q.req].name}`
+            : `Talk to ${npcName} in the Square`;
+        } else {
+          pillEl.textContent = 'All village quests complete! 🌟';
+        }
+      }
+
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
+    }
+
+    // -------------------- BOOT & UI WIRING --------------------
+    buildFarmPlots();
+    state.furniture.forEach(f => buildFurnitureMesh(f.item, f.x, f.z));
+    renderHotbar();
+    if (Persistence.load()) document.getElementById('continueBtn').classList.remove('hidden');
+
+    function start(useSave) {
+      if (useSave) {
+        const s = Persistence.load();
+        if (s) {
+          state = Domain.validateState(s, createInitialState());
+          playerChar.root.position.set(state.playerPos.x || 2, 0, state.playerPos.z || 5);
+          applyAppearance(playerChar, state.appearance);
+          placedMeshes.forEach(m => scene.remove(m)); placedMeshes.length = 0;
+          state.furniture.forEach(f => buildFurnitureMesh(f.item, f.x, f.z));
+          syncFarmVisuals(); renderHotbar();
+        }
+      }
+      gameStarted = true; Sound.unlock();
+      document.getElementById('titleOverlay').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      tutStep = 0; updateTutorialUI();
+      toast('🌿 Welcome to Sunvale Haven 3D!');
+    }
+
+    document.getElementById('tutSkipBtn').onclick = () => {
+      state.tutorialDone = true; saveGame(true); updateTutorialUI();
+      toast('Tutorial skipped. Have fun exploring!');
+    };
+    document.getElementById('enterBtn').onclick = () => start(false);
+    document.getElementById('continueBtn').onclick = () => start(true);
+    document.getElementById('titleHowBtn').onclick = openHowToPlay;
+    document.getElementById('titleSettingsBtn').onclick = openSettings;
+    document.getElementById('titleCustomizeBtn').onclick = openCustomizeModal;
+    document.getElementById('craftBtn').onclick = openCraftModal;
+    document.getElementById('cookBtn').onclick = openCookModal;
+    document.getElementById('bagBtn').onclick = openBagModal;
+    document.getElementById('muteBtn').onclick = toggleAudio;
+    document.getElementById('menuBtn').onclick = openPauseMenu;
+    document.getElementById('resumeBtn').onclick = closeAllModals;
+    document.getElementById('menuSaveBtn').onclick = () => { saveGame(); closeAllModals(); };
+    document.getElementById('menuCustomizeBtn').onclick = openCustomizeModal;
+    document.getElementById('menuHowBtn').onclick = openHowToPlay;
+    document.getElementById('menuSettingsBtn').onclick = openSettings;
+    document.getElementById('menuTitleBtn').onclick = () => {
+      saveGame(true); gameStarted = false; closeAllModals();
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('titleOverlay').classList.remove('hidden');
+      if (Persistence.load()) document.getElementById('continueBtn').classList.remove('hidden');
+    };
+    document.getElementById('closePanel').onclick = closeAllModals;
+    document.getElementById('closeDialogue').onclick = closeAllModals;
+    document.getElementById('npcByeBtn').onclick = closeAllModals;
+    document.getElementById('questPill').onclick = () => {
+      const n = npcs.find(x => state.quests[x.id].status !== 'done') || npcs[0];
+      openDialogue(n);
+    };
+    document.getElementById('npcGiftBtn').onclick = () => {
+      if (!activeNpc) return;
+      if (state.giftedToday[activeNpc.id]) { toast(`Already gifted ${activeNpc.name} today!`); return; }
+      const gKey = activeNpc.loves.find(k => hasItem(k)) || Object.keys(state.inventory).find(k => ITEMS[k]?.sell);
+      if (!gKey) { toast('No giftable items in your bag!'); return; }
+      removeItem(gKey, 1); state.giftedToday[activeNpc.id] = true;
+      state.hearts[activeNpc.id] = Math.min(5, (state.hearts[activeNpc.id] || 1) + (activeNpc.loves.includes(gKey) ? 2 : 1));
+      Sound.harvest(); toast(`💖 ${activeNpc.name} loved the ${ITEMS[gKey].name}!`); openDialogue(activeNpc);
+    };
+    document.getElementById('npcQuestBtn').onclick = () => {
+      if (!activeNpc) return;
+      const q = state.quests[activeNpc.id];
+      if (q.status === 'available') { q.status = 'active'; toast(`Accepted: ${q.title}`); openDialogue(activeNpc); }
+      else if (hasItem(q.req, q.qty)) {
+        removeItem(q.req, q.qty); state.gold += q.gold; addItem(q.reward, q.rQty);
+        state.hearts[activeNpc.id] = Math.min(5, (state.hearts[activeNpc.id] || 1) + 1);
+        q.status = 'done'; Sound.coin(); toast(`🎉 Quest complete! +${q.gold}g!`); openDialogue(activeNpc);
+      } else toast(`Need ${q.qty} ${ITEMS[q.req].name}!`);
+    };
+
+    const reelBtn = document.getElementById('fishReelBtn');
+    if (reelBtn) {
+      reelBtn.addEventListener('pointerdown', () => { if (fishing) fishing.holding = true; });
+      reelBtn.addEventListener('pointerup', () => { if (fishing) fishing.holding = false; });
+      reelBtn.addEventListener('pointerleave', () => { if (fishing) fishing.holding = false; });
+    }
+    const fishCancelBtn = document.getElementById('fishCancelBtn');
+    if (fishCancelBtn) fishCancelBtn.onclick = endFishing;
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+      if (bloomPass) bloomPass.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    window.__runSelfTests = () => {
+      const assert = (cond, msg) => { if (!cond) throw new Error(`Test failed: ${msg}`); };
+      assert(Domain.hasItem({ wood: 5 }, 'wood', 5) === true, 'hasItem exact match');
+      assert(Domain.hasItem({ wood: 4 }, 'wood', 5) === false, 'hasItem insufficient');
+      assert(Domain.canCraft({ wood: 4, copper: 2 }, CRAFT_RECIPES[0]) === true, 'canCraft lantern');
+      assert(Domain.computeZone(16, 7.5, POND_CENTER) === 'Village Square', 'zone Village Square');
+      assert(Domain.computeZone(0, 0, POND_CENTER) === 'Homestead', 'zone Homestead');
+      assert(Math.abs(Domain.normalizeAngleDiff(-Math.PI + 0.1, Math.PI - 0.1) - 0.2) < 1e-6, 'shortest angle wrap');
+      const fallback = createInitialState();
+      const validated = Domain.validateState({ gold: 999, plots: 'bad' }, fallback);
+      assert(validated.gold === 999 && validated.plots.length === 16, 'validateState preserves valid & repairs invalid');
+      console.log('✅ All 7 Sunvale Haven domain tests passed.');
+      return true;
+    };
+
+    animate();
+  </script>
+</body>
+</html>
